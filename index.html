@@ -1429,13 +1429,6 @@
       transition: opacity 180ms ease-out, transform 240ms ease-out;
     }
 
-    .hero-titan-toggle[hidden] { display: none; }
-
-    .hero-titan-toggle[aria-pressed="true"] {
-      border-color: var(--red);
-      color: var(--red-bright);
-    }
-
     @media (prefers-reduced-motion: reduce) {
       .hero-sculpture .titan-layer { transition: none; }
     }
@@ -1807,9 +1800,6 @@
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg><span data-en="Contact" data-fr="Contact">Contact</span></a>
-            <button class="btn btn-outline hero-titan-toggle" type="button" aria-pressed="false" hidden>
-              <span data-en="Titan reveal" data-fr="Transformation Titan">Titan reveal</span>
-            </button>
           </div>
         </div>
       </div>
@@ -2684,9 +2674,7 @@
 
       var titanCanvas = hero.querySelector('.titan-layer');
       var titanContext = titanCanvas.getContext('2d');
-      var titanToggle = hero.querySelector('.hero-titan-toggle');
       var titan = new Image();
-      var titanPinned = false;
       var titanVisible = false;
       function portraitPlacement() {
         var bounds = portrait.getBoundingClientRect();
@@ -2777,7 +2765,7 @@
 
       function revealTitan(x, y) {
         if (!titanContext || !titan.naturalWidth) return false;
-        if (!titanPinned && !isOnPortrait(x, y)) {
+        if (!isOnPortrait(x, y)) {
           titanCanvas.classList.remove('is-revealed');
           titanVisible = false;
           return false;
@@ -2786,59 +2774,37 @@
         titanContext.clearRect(0, 0, titanCanvas.width, titanCanvas.height);
         var width = titanCanvas.width;
         var height = titanCanvas.height;
-        if (titanPinned) {
-          titanContext.drawImage(titan, 0, 0, width, height);
-        } else {
-          titanContext.drawImage(portrait, 0, 0, width, height);
-          // Keep the fragment medium-sized as it moves from the face to the torso.
-          var centerX = Math.max(850, Math.min(1565, x));
-          var centerY = Math.max(250, Math.min(900, y));
-          titanContext.save();
-          titanContext.translate(centerX, centerY);
-          titanContext.beginPath();
-          titanContext.moveTo(-135, -95);
-          titanContext.lineTo(-75, -157);
-          titanContext.lineTo(37, -140);
-          titanContext.lineTo(111, -161);
-          titanContext.lineTo(161, -53);
-          titanContext.lineTo(114, 27);
-          titanContext.lineTo(139, 86);
-          titanContext.lineTo(52, 160);
-          titanContext.lineTo(-25, 126);
-          titanContext.lineTo(-112, 153);
-          titanContext.lineTo(-155, 44);
-          titanContext.lineTo(-106, -14);
-          titanContext.closePath();
-          titanContext.clip();
-          titanContext.translate(-centerX, -centerY);
-          titanContext.drawImage(titan, 0, 0, width, height);
-          titanContext.restore();
-          drawTitanTransformation();
-        }
+        titanContext.drawImage(portrait, 0, 0, width, height);
+        // Keep the fragment medium-sized as it moves from the face to the torso.
+        var centerX = Math.max(850, Math.min(1565, x));
+        var centerY = Math.max(250, Math.min(900, y));
+        titanContext.save();
+        titanContext.translate(centerX, centerY);
+        titanContext.beginPath();
+        titanContext.moveTo(-135, -95);
+        titanContext.lineTo(-75, -157);
+        titanContext.lineTo(37, -140);
+        titanContext.lineTo(111, -161);
+        titanContext.lineTo(161, -53);
+        titanContext.lineTo(114, 27);
+        titanContext.lineTo(139, 86);
+        titanContext.lineTo(52, 160);
+        titanContext.lineTo(-25, 126);
+        titanContext.lineTo(-112, 153);
+        titanContext.lineTo(-155, 44);
+        titanContext.lineTo(-106, -14);
+        titanContext.closePath();
+        titanContext.clip();
+        titanContext.translate(-centerX, -centerY);
+        titanContext.drawImage(titan, 0, 0, width, height);
+        titanContext.restore();
+        drawTitanTransformation();
         titanCanvas.classList.add('is-revealed');
         titanVisible = true;
         return true;
       }
 
-      titan.addEventListener('load', function () {
-        titanToggle.hidden = !titanContext;
-      });
-      titan.src = 'hero-titan.webp';
-      function toggleTitan() {
-        titanPinned = !titanPinned;
-        titanToggle.setAttribute('aria-pressed', String(titanPinned));
-        resetPortrait();
-        revealTitan(Infinity, Infinity);
-      }
-
-      titanToggle.addEventListener('click', toggleTitan);
-      hero.addEventListener('pointerup', function (event) {
-        if (event.pointerType !== 'touch' || titanToggle.hidden || !portrait.naturalWidth ||
-          event.target.closest('a, button')) return;
-        var placement = portraitPlacement();
-        if (isOnPortrait((event.clientX - placement.left) / placement.scale,
-          (event.clientY - placement.top) / placement.scale)) toggleTitan();
-      });
+      if (portraitMotion.matches) titan.src = 'hero-titan.webp';
 
       function prepareEyes() {
         // The iris centers are measured in the original 1672 × 941 portrait.
@@ -2930,7 +2896,7 @@
       if (portrait.complete) prepareEyes();
       else portrait.addEventListener('load', prepareEyes, { once: true });
       hero.addEventListener('pointermove', function (event) {
-        if (!portraitMotion.matches || event.pointerType !== 'mouse' || titanPinned) return;
+        if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
         var wasRevealed = titanVisible;
         if (portrait.naturalWidth) {
           var placement = portraitPlacement();
@@ -2964,10 +2930,13 @@
       }, { passive: true });
       function endHeroTracking() {
         resetPortrait();
-        if (!titanPinned) revealTitan(Infinity, Infinity);
+        revealTitan(Infinity, Infinity);
       }
       hero.addEventListener('pointerleave', endHeroTracking);
-      portraitMotion.addEventListener('change', endHeroTracking);
+      portraitMotion.addEventListener('change', function () {
+        endHeroTracking();
+        if (portraitMotion.matches && !titan.getAttribute('src')) titan.src = 'hero-titan.webp';
+      });
       var sections = document.querySelectorAll('section'), navLinks = document.querySelectorAll('.sidebar-nav a');
       addEventListener('scroll', function () { var cur = ''; sections.forEach(function (s) { if (scrollY >= s.offsetTop - 200) cur = s.id }); navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.section === cur) }) }, { passive: true });
       var sidebar = document.getElementById('sidebar'), sOverlay = document.getElementById('sidebarOverlay');
