@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mohamed Mondir BALALI Portfolio</title>
   <link rel="icon" href="icon3.png" type="image/png">
   <link
@@ -592,7 +592,7 @@
 
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
       gap: 24px
     }
 
@@ -826,7 +826,7 @@
 
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
       gap: 30px
     }
 
@@ -907,7 +907,7 @@
 
     .cert-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 20px
     }
 
@@ -1023,7 +1023,7 @@
 
     .lang-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: 24px;
       max-width: 700px
     }
@@ -1340,37 +1340,42 @@
       }
     }
 
-    @media(max-width:768px) {
+    @media (max-width: 900px), (max-width: 1100px) and (pointer: coarse) {
       .sidebar {
         transform: translateX(-100%);
-        width: var(--sidebar-exp) !important;
-        transition: transform var(--ease)
+        visibility: hidden;
+        width: min(var(--sidebar-exp), calc(100vw - 52px));
+        height: 100dvh;
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        transition: transform var(--ease), visibility var(--ease);
       }
 
       .sidebar.open {
-        transform: translateX(0)
+        transform: translateX(0);
+        visibility: visible;
       }
 
-      .sidebar .sidebar-nav a span,
-      .sidebar .sidebar-controls button span {
-        opacity: 1 !important
+      .sidebar.open .sidebar-nav a span,
+      .sidebar.open .sidebar-controls button span {
+        opacity: 1;
       }
 
       .mobile-toggle {
-        display: flex
+        display: flex;
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
       }
 
-      .main {
-        margin-left: 0
+      .mobile-toggle[aria-expanded="true"] {
+        left: min(calc(var(--sidebar-exp) + 8px), calc(100vw - 48px));
       }
 
+      .main { margin-left: 0; }
       section {
-        padding: 60px 24px
-      }
-
-
-      .skills-grid {
-        grid-template-columns: 1fr
+        min-height: auto;
+        padding: 56px max(clamp(16px, 5vw, 40px), env(safe-area-inset-right))
+          56px max(clamp(16px, 5vw, 40px), env(safe-area-inset-left));
       }
     }
 
@@ -1399,7 +1404,7 @@
       mask-image: linear-gradient(#000 72%, transparent);
     }
 
-    .hero-sculpture img {
+    .hero-sculpture :is(img, canvas) {
       display: block;
       position: absolute;
       inset: 0;
@@ -1411,6 +1416,53 @@
       transform: translate3d(var(--portrait-x, 0px), var(--portrait-y, 0px), 0);
       transition: transform 240ms ease-out;
     }
+
+    .hero-sculpture .titan-layer {
+      transition: opacity 180ms ease-out, transform 240ms ease-out;
+    }
+
+    .hero-sculpture .titan-layer:not(.is-revealed) { opacity: 0; }
+
+    .hero-sculpture:has(.titan-layer.is-revealed) > img { opacity: 0; }
+
+    .hero-sculpture > img {
+      transition: opacity 180ms ease-out, transform 240ms ease-out;
+    }
+
+    .hero-titan-toggle[hidden] { display: none; }
+
+    .hero-titan-toggle[aria-pressed="true"] {
+      border-color: var(--red);
+      color: var(--red-bright);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-sculpture .titan-layer { transition: none; }
+    }
+
+    .hero-sculpture .scout-emblem {
+      position: absolute;
+      z-index: 1;
+      top: clamp(20px, 5vw, 72px);
+      right: clamp(24px, 5vw, 72px);
+      width: clamp(44px, 5vw, 76px);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease-out, transform 180ms ease-out;
+      filter: drop-shadow(0 4px 10px #000);
+    }
+
+    .hero-sculpture .titan-layer.is-revealed + .scout-emblem {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-sculpture .scout-emblem { transition: none; }
+    }
+
+    .hero-sculpture canvas[hidden] { display: none; }
+    .hero-sculpture img.is-tracking { visibility: hidden; }
 
     .hero-sculpture::after {
       content: '';
@@ -1447,24 +1499,52 @@
     }
 
     .hero-btns { justify-content: flex-start; }
-    [data-theme="light"] .hero-sculpture img { opacity: .24; }
+    [data-theme="light"] .hero-sculpture :is(img, canvas) { opacity: .24; }
 
-    @media (max-width: 768px) {
-      #home { min-height: 680px; }
-      .hero-sculpture img {
-        top: auto;
-        height: 65%;
-        object-position: right bottom;
-        opacity: .64;
+    @media (max-width: 900px), (max-width: 1100px) and (pointer: coarse) {
+      #home {
+        min-height: auto;
+        padding: max(72px, calc(env(safe-area-inset-top) + 60px)) 0 0;
       }
-      .hero-sculpture::after {
-        background: linear-gradient(to bottom, var(--black), transparent 80%);
-        opacity: .76;
+
+      #home .hero-container {
+        display: flex;
+        flex-direction: column;
       }
+
+      #home .hero-content {
+        width: 100%;
+        max-width: none;
+        padding-inline: max(clamp(16px, 6vw, 52px), env(safe-area-inset-left))
+          max(clamp(16px, 6vw, 52px), env(safe-area-inset-right));
+      }
+
+      #home .hero-name { font-size: clamp(1.95rem, 7vw, 4rem); }
+      #home .hero-sub { margin-bottom: 18px; }
+      #home .hero-btns { gap: 10px; }
+      #home .hero-btns .btn { padding-inline: 12px; }
+      #home .hero-btns svg { flex: 0 0 16px; }
+
+      .hero-sculpture {
+        position: relative;
+        order: 1;
+        width: 100%;
+        height: clamp(280px, 53vw, 520px);
+        margin-top: 16px;
+        mask-image: linear-gradient(transparent, #000 12%, #000 85%, transparent);
+      }
+
+      .hero-sculpture :is(img, canvas) {
+        inset: 0 0 0 auto;
+        width: max(100%, 560px);
+        max-width: none;
+      }
+
+      .hero-sculpture::after { opacity: .35; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-sculpture img { transition: none; }
+      .hero-sculpture :is(img, canvas) { transition: none; }
     }
 
     .selected-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -1599,12 +1679,47 @@
     [data-theme="light"] #flame-canvas {
       opacity: .15
     }
+    .sidebar { height: 100dvh; overflow-y: auto; overflow-x: hidden; }
+    .sidebar-nav, .sidebar-controls { flex-shrink: 0; }
+    .btn, .sidebar-nav a, .sidebar-controls button { min-height: 44px; }
+    .contact-info-item > div, .exp-card > *, .selected-card > * { min-width: 0; }
+    .contact-info-text, .project-title, .exp-role, .cert-title, .fs-modal-header h3 {
+      overflow-wrap: anywhere;
+    }
+
+    .fs-modal-overlay {
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+
+    .fs-modal-box { max-height: calc(100dvh - 20px); }
+    .fs-modal-header { padding: 6px 12px; gap: 8px; }
+    .fs-modal-close { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+    .fs-modal-body { display: flex; flex-direction: column; }
+    .fs-modal-body video {
+      min-height: 0;
+      height: auto;
+      max-height: calc(100dvh - 80px);
+      object-fit: contain;
+    }
+
+    .fs-modal-body iframe {
+      flex: 1 1 auto;
+      height: min(75dvh, 740px);
+      min-height: 0;
+    }
+
+    .fs-modal-desc { max-height: min(20dvh, 120px); padding: 10px 12px; }
+
+    @media (pointer: coarse) {
+      .contact-form input, .contact-form textarea { font-size: 1rem; }
+    }
   </style>
 </head>
 
 <body>
   <canvas id="flame-canvas" aria-hidden="true"></canvas>
-  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu"><svg viewBox="0 0 24 24">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24">
       <line x1="3" y1="6" x2="21" y2="6" />
       <line x1="3" y1="12" x2="21" y2="12" />
       <line x1="3" y1="18" x2="21" y2="18" />
@@ -1672,6 +1787,11 @@
       <div class="hero-container">
         <div class="hero-sculpture" aria-hidden="true">
           <img src="image.png" alt="" fetchpriority="high">
+          <canvas hidden></canvas>
+          <canvas class="titan-layer" width="1672" height="941"></canvas>
+          <svg class="scout-emblem" viewBox="0 0 500 647" role="img" aria-label="Wings of Freedom — Attack on Titan">
+            <image href="scout-emblem.png" width="500" height="647"/>
+          </svg>
         </div>
         <div class="hero-content">
           <h1 class="hero-name">MOHAMED MONDIR <span class="red">BALALI</span></h1>
@@ -1687,6 +1807,9 @@
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg><span data-en="Contact" data-fr="Contact">Contact</span></a>
+            <button class="btn btn-outline hero-titan-toggle" type="button" aria-pressed="false" hidden>
+              <span data-en="Titan reveal" data-fr="Transformation Titan">Titan reveal</span>
+            </button>
           </div>
         </div>
       </div>
@@ -2539,7 +2662,7 @@
   <div class="fs-modal-overlay" id="fsModal" onclick="closeFsModal(event)">
     <div class="fs-modal-box" onclick="event.stopPropagation()">
       <div class="fs-modal-header">
-        <h3 id="fsModalTitle"></h3><button class="fs-modal-close" onclick="closeFsModal()">&times;</button>
+        <h3 id="fsModalTitle"></h3><button class="fs-modal-close" type="button" aria-label="Close" onclick="closeFsModal()">&times;</button>
       </div>
       <div class="fs-modal-body" id="fsModalBody"></div>
       <div class="fs-modal-desc" id="fsModalDesc"></div>
@@ -2550,23 +2673,323 @@
       'use strict';
       var hero = document.getElementById('home');
       var portraitMotion = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+      var portrait = hero.querySelector('.hero-sculpture img');
+      var eyeCanvas = hero.querySelector('.hero-sculpture canvas');
+      var eyeContext = eyeCanvas.getContext('2d');
+      var eyes = [];
+      var pointer = null;
+      var eyeFrame = 0;
+      var eyeIdleTimer;
+      var cursorMoving = false;
+
+      var titanCanvas = hero.querySelector('.titan-layer');
+      var titanContext = titanCanvas.getContext('2d');
+      var titanToggle = hero.querySelector('.hero-titan-toggle');
+      var titan = new Image();
+      var titanPinned = false;
+      var titanVisible = false;
+      function portraitPlacement() {
+        var bounds = portrait.getBoundingClientRect();
+        var scale = Math.min(1, bounds.width / portrait.naturalWidth, bounds.height / portrait.naturalHeight);
+        var inset = getComputedStyle(portrait).objectPosition === '100% 100%' ? 1 : .5;
+        return {
+          scale: scale,
+          left: bounds.right - portrait.naturalWidth * scale,
+          top: bounds.top + (bounds.height - portrait.naturalHeight * scale) * inset
+        };
+      }
+
+      function isOnPortrait(x, y) {
+        var onHead = Math.hypot((x - 1260) / 260, (y - 397) / 335) <= 1;
+        // The visible torso widens from the neck toward the bottom of the portrait.
+        var shoulderProgress = Math.max(0, (y - 650) / 291);
+        var leftShoulder = 1120 - 380 * shoulderProgress;
+        var rightShoulder = 1450 + 400 * shoulderProgress;
+        return onHead || (y >= 650 && y <= 941 && x >= leftShoulder && x <= Math.min(1672, rightShoulder));
+      }
+
+      function drawTitanTransformation() {
+        // These positions are in the portrait, so the effect stays in place
+        // as the cursor moves the reveal fragment around it.
+        var context = titanContext;
+        context.save();
+
+        var aura = context.createRadialGradient(1250, 408, 70, 1250, 408, 410);
+        aura.addColorStop(0, 'transparent');
+        aura.addColorStop(.53, 'rgba(255, 180, 48, .07)');
+        aura.addColorStop(1, 'transparent');
+        context.fillStyle = aura;
+        context.fillRect(840, 0, 820, 818);
+
+        context.beginPath();
+        context.moveTo(1100, 50);
+        context.lineTo(1075, 146);
+        context.lineTo(1096, 139);
+        context.lineTo(1035, 223);
+        context.lineTo(1056, 245);
+        context.lineTo(1004, 328);
+        context.lineTo(1018, 388);
+        context.lineTo(978, 465);
+        context.moveTo(1035, 223);
+        context.lineTo(996, 214);
+        context.lineTo(962, 257);
+        context.moveTo(1527, 91);
+        context.lineTo(1550, 175);
+        context.lineTo(1527, 166);
+        context.lineTo(1582, 257);
+        context.lineTo(1550, 305);
+        context.lineTo(1590, 361);
+        context.lineTo(1562, 443);
+        context.lineTo(1600, 526);
+        context.moveTo(1582, 257);
+        context.lineTo(1614, 249);
+        context.lineTo(1642, 299);
+        context.moveTo(1100, 541);
+        context.lineTo(1062, 628);
+        context.lineTo(1082, 621);
+        context.lineTo(1027, 690);
+        context.lineTo(1009, 755);
+        context.lineTo(958, 817);
+
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.shadowColor = '#ffac23';
+        context.shadowBlur = 17;
+        context.strokeStyle = 'rgba(255, 167, 23, .52)';
+        context.lineWidth = 5;
+        context.stroke();
+        context.shadowBlur = 0;
+        context.strokeStyle = 'rgba(255, 240, 155, .9)';
+        context.lineWidth = 1.7;
+        context.stroke();
+
+        [[1030, 754, 123], [1205, 864, 170], [1510, 752, 140]].forEach(function (plume) {
+          var steam = context.createRadialGradient(plume[0], plume[1], 0, plume[0], plume[1], plume[2]);
+          steam.addColorStop(0, 'rgba(236, 226, 202, .13)');
+          steam.addColorStop(.5, 'rgba(213, 198, 173, .05)');
+          steam.addColorStop(1, 'transparent');
+          context.fillStyle = steam;
+          context.fillRect(plume[0] - plume[2], plume[1] - plume[2], plume[2] * 2, plume[2] * 2);
+        });
+
+        context.restore();
+      }
+
+      function revealTitan(x, y) {
+        if (!titanContext || !titan.naturalWidth) return false;
+        if (!titanPinned && !isOnPortrait(x, y)) {
+          titanCanvas.classList.remove('is-revealed');
+          titanVisible = false;
+          return false;
+        }
+
+        titanContext.clearRect(0, 0, titanCanvas.width, titanCanvas.height);
+        var width = titanCanvas.width;
+        var height = titanCanvas.height;
+        if (titanPinned) {
+          titanContext.drawImage(titan, 0, 0, width, height);
+        } else {
+          titanContext.drawImage(portrait, 0, 0, width, height);
+          // Keep the fragment medium-sized as it moves from the face to the torso.
+          var centerX = Math.max(850, Math.min(1565, x));
+          var centerY = Math.max(250, Math.min(900, y));
+          titanContext.save();
+          titanContext.translate(centerX, centerY);
+          titanContext.beginPath();
+          titanContext.moveTo(-135, -95);
+          titanContext.lineTo(-75, -157);
+          titanContext.lineTo(37, -140);
+          titanContext.lineTo(111, -161);
+          titanContext.lineTo(161, -53);
+          titanContext.lineTo(114, 27);
+          titanContext.lineTo(139, 86);
+          titanContext.lineTo(52, 160);
+          titanContext.lineTo(-25, 126);
+          titanContext.lineTo(-112, 153);
+          titanContext.lineTo(-155, 44);
+          titanContext.lineTo(-106, -14);
+          titanContext.closePath();
+          titanContext.clip();
+          titanContext.translate(-centerX, -centerY);
+          titanContext.drawImage(titan, 0, 0, width, height);
+          titanContext.restore();
+          drawTitanTransformation();
+        }
+        titanCanvas.classList.add('is-revealed');
+        titanVisible = true;
+        return true;
+      }
+
+      titan.addEventListener('load', function () {
+        titanToggle.hidden = !titanContext;
+      });
+      titan.src = 'hero-titan.webp';
+      function toggleTitan() {
+        titanPinned = !titanPinned;
+        titanToggle.setAttribute('aria-pressed', String(titanPinned));
+        resetPortrait();
+        revealTitan(Infinity, Infinity);
+      }
+
+      titanToggle.addEventListener('click', toggleTitan);
+      hero.addEventListener('pointerup', function (event) {
+        if (event.pointerType !== 'touch' || titanToggle.hidden || !portrait.naturalWidth ||
+          event.target.closest('a, button')) return;
+        var placement = portraitPlacement();
+        if (isOnPortrait((event.clientX - placement.left) / placement.scale,
+          (event.clientY - placement.top) / placement.scale)) toggleTitan();
+      });
+
+      function prepareEyes() {
+        // The iris centers are measured in the original 1672 × 941 portrait.
+        if (eyes.length || !eyeContext || !irisContext || portrait.naturalWidth !== 1672 || portrait.naturalHeight !== 941) return;
+        eyeCanvas.width = portrait.naturalWidth;
+        eyeCanvas.height = portrait.naturalHeight;
+        eyeContext.drawImage(portrait, 0, 0);
+        eyes = [[1140, 373], [1309, 361]];
+      }
+
+      var irisPatch = document.createElement('canvas');
+      irisPatch.width = 70;
+      irisPatch.height = 40;
+      var irisContext = irisPatch.getContext('2d');
+
+      function drawEyes() {
+        eyeFrame = 0;
+        if (!pointer || !portraitMotion.matches || !eyes.length) return;
+        if (titanVisible) return;
+        var placement = portraitPlacement();
+        var scale = placement.scale;
+        var left = placement.left;
+        var top = placement.top;
+
+        // A shared gaze vector keeps both eyes moving in parallel.
+        var dx = pointer.x - (left + (eyes[0][0] + eyes[1][0]) / 2 * scale);
+        var dy = pointer.y - (top + (eyes[0][1] + eyes[1][1]) / 2 * scale);
+        var distance = Math.max(120, Math.hypot(dx, dy));
+        var shiftX = 5 * dx / distance;
+        var shiftY = 2.5 * dy / distance;
+        var themeRed = getComputedStyle(hero).getPropertyValue('--red').trim();
+
+        eyes.forEach(function (eye) {
+          var width = irisPatch.width;
+          var height = irisPatch.height;
+          var patchLeft = eye[0] - width / 2;
+          var patchTop = eye[1] - height / 2;
+
+          // Replace the eye region with one continuous warp of the photograph.
+          // The center moves as one piece, while the warp tapers toward the eyelids.
+          irisContext.clearRect(0, 0, width, height);
+          irisContext.drawImage(portrait, patchLeft, patchTop, width, height, 0, 0, width, height);
+          for (var y = 0; y < height; y++) {
+            for (var x = 0; x < width; x++) {
+              var radius = Math.hypot((x + .5 - width / 2) / 32, (y + .5 - height / 2) / 17);
+              if (radius >= 1) continue;
+              var taper = Math.min(1, (1 - radius) / .5);
+              var weight = taper * taper * (3 - 2 * taper);
+              irisContext.clearRect(x, y, 1, 1);
+              irisContext.drawImage(portrait, patchLeft + x - shiftX * weight,
+                patchTop + y - shiftY * weight, 1, 1, x, y, 1, 1);
+            }
+          }
+          if (cursorMoving && themeRed) {
+            irisContext.save();
+            irisContext.translate(width / 2 + shiftX, height / 2 + shiftY);
+            irisContext.scale(13, 8);
+            // Color blending keeps the iris texture and reflections at their original luminance.
+            irisContext.globalCompositeOperation = 'color';
+            var tint = irisContext.createRadialGradient(0, 0, 0, 0, 0, 1);
+            tint.addColorStop(0, 'transparent');
+            tint.addColorStop(.28, 'transparent');
+            tint.addColorStop(.55, themeRed);
+            tint.addColorStop(.72, themeRed);
+            tint.addColorStop(1, 'transparent');
+            irisContext.globalAlpha = .48;
+            irisContext.fillStyle = tint;
+            irisContext.fillRect(-1, -1, 2, 2);
+            irisContext.restore();
+          }
+
+          eyeContext.clearRect(patchLeft, patchTop, width, height);
+          eyeContext.drawImage(irisPatch, patchLeft, patchTop);
+        });
+        eyeCanvas.hidden = false;
+        portrait.classList.add('is-tracking');
+      }
+
+      function resetPortrait() {
+        clearTimeout(eyeIdleTimer);
+        cursorMoving = false;
+        pointer = null;
+        portrait.classList.remove('is-tracking');
+        eyeCanvas.hidden = true;
+        hero.style.removeProperty('--portrait-x');
+        hero.style.removeProperty('--portrait-y');
+      }
+
+      if (portrait.complete) prepareEyes();
+      else portrait.addEventListener('load', prepareEyes, { once: true });
       hero.addEventListener('pointermove', function (event) {
-        if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
+        if (!portraitMotion.matches || event.pointerType !== 'mouse' || titanPinned) return;
+        var wasRevealed = titanVisible;
+        if (portrait.naturalWidth) {
+          var placement = portraitPlacement();
+          if (revealTitan((event.clientX - placement.left) / placement.scale,
+            (event.clientY - placement.top) / placement.scale)) {
+            if (!wasRevealed) {
+              clearTimeout(eyeIdleTimer);
+              cursorMoving = false;
+              pointer = null;
+              eyeCanvas.hidden = true;
+              portrait.classList.remove('is-tracking');
+            }
+            return;
+          }
+        }
         var bounds = hero.getBoundingClientRect();
         var x = (event.clientX - bounds.left) / bounds.width - .5;
         var y = (event.clientY - bounds.top) / bounds.height - .5;
         hero.style.setProperty('--portrait-x', (x * 28) + 'px');
         hero.style.setProperty('--portrait-y', (y * 18) + 'px');
+        if (pointer && pointer.x === event.clientX && pointer.y === event.clientY) return;
+        pointer = { x: event.clientX, y: event.clientY };
+        if (!eyes.length) return;
+        cursorMoving = true;
+        clearTimeout(eyeIdleTimer);
+        eyeIdleTimer = setTimeout(function () {
+          cursorMoving = false;
+          if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
+        }, 110);
+        if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
       }, { passive: true });
-      hero.addEventListener('pointerleave', function () {
-        hero.style.removeProperty('--portrait-x');
-        hero.style.removeProperty('--portrait-y');
-      });
+      function endHeroTracking() {
+        resetPortrait();
+        if (!titanPinned) revealTitan(Infinity, Infinity);
+      }
+      hero.addEventListener('pointerleave', endHeroTracking);
+      portraitMotion.addEventListener('change', endHeroTracking);
       var sections = document.querySelectorAll('section'), navLinks = document.querySelectorAll('.sidebar-nav a');
       addEventListener('scroll', function () { var cur = ''; sections.forEach(function (s) { if (scrollY >= s.offsetTop - 200) cur = s.id }); navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.section === cur) }) }, { passive: true });
       var sidebar = document.getElementById('sidebar'), sOverlay = document.getElementById('sidebarOverlay');
-      function closeSB() { sidebar.classList.remove('open'); sOverlay.classList.remove('active') }
-      document.getElementById('mobileToggle').onclick = function () { sidebar.classList.toggle('open'); sOverlay.classList.toggle('active') };
+      var menuToggle = document.getElementById('mobileToggle');
+      var drawerLayout = matchMedia('(max-width: 900px), (max-width: 1100px) and (pointer: coarse)');
+      function closeSB() {
+        sidebar.classList.remove('open');
+        sOverlay.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+      menuToggle.onclick = function () {
+        var open = sidebar.classList.toggle('open');
+        sOverlay.classList.toggle('active', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+      };
+      drawerLayout.addEventListener('change', closeSB);
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+          closeSB();
+          menuToggle.focus();
+        }
+      });
       sOverlay.onclick = closeSB; navLinks.forEach(function (a) { a.addEventListener('click', closeSB) });
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible') }) }, { threshold: .15 }).observe && document.querySelectorAll('.reveal').forEach(function (el) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible') }) }, { threshold: .15 }).observe(el) });
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.style.width = e.target.dataset.width + '%' }) }, { threshold: .3 }).observe && document.querySelectorAll('.skill-bar-fill').forEach(function (b) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.style.width = e.target.dataset.width + '%' }) }, { threshold: .3 }).observe(b) });
@@ -2707,7 +3130,7 @@
       window.addEventListener('resize', function () { fResize(); init() });
     })();
     // Modal functions
-    function openVideoModal(t, v, d) { var m = document.getElementById('fsModal'); document.getElementById('fsModalTitle').textContent = t; document.getElementById('fsModalBody').innerHTML = '<video controls autoplay><source src="' + v + '" type="video/mp4"></video>'; document.getElementById('fsModalDesc').textContent = d; document.getElementById('fsModalDesc').style.display = d ? 'block' : 'none'; m.classList.add('active'); document.body.style.overflow = 'hidden' }
+    function openVideoModal(t, v, d) { var m = document.getElementById('fsModal'); document.getElementById('fsModalTitle').textContent = t; document.getElementById('fsModalBody').innerHTML = '<video controls autoplay playsinline><source src="' + v + '" type="video/mp4"></video>'; document.getElementById('fsModalDesc').textContent = d; document.getElementById('fsModalDesc').style.display = d ? 'block' : 'none'; m.classList.add('active'); document.body.style.overflow = 'hidden' }
     function openPdfModal(t, p) { var m = document.getElementById('fsModal'); document.getElementById('fsModalTitle').textContent = t; document.getElementById('fsModalBody').innerHTML = '<iframe src="' + p + '" title="' + t + '"></iframe>'; document.getElementById('fsModalDesc').style.display = 'none'; m.classList.add('active'); document.body.style.overflow = 'hidden' }
     function closeFsModal(e) { if (e && e.target !== document.getElementById('fsModal')) return; var m = document.getElementById('fsModal'); m.classList.remove('active'); var v = m.querySelector('video'); if (v) v.pause(); document.getElementById('fsModalBody').innerHTML = ''; document.body.style.overflow = '' }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFsModal() });
