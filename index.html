@@ -5,11 +5,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mohamed Mondir BALALI Portfolio</title>
+  <link rel="preload" href="image.png" as="image" fetchpriority="high">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var desktopEffects = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
+      if (!desktopEffects.matches) return;
+      root.classList.add('desktop-effects');
+      root.classList.add('scout-loading');
+      var startedAt = performance.now();
+      var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      var timeout = setTimeout(dismissLoader, 2400);
+
+      function revealWhenReady() {
+        if (!root.classList.contains('scout-loading')) return;
+        var remaining = reduceMotion.matches ? 0 : Math.max(0, 2000 - (performance.now() - startedAt));
+        setTimeout(dismissLoader, remaining);
+      }
+
+      function dismissLoader() {
+        clearTimeout(timeout);
+        if (!root.classList.contains('scout-loading')) return;
+        root.classList.replace('scout-loading', 'scout-loaded');
+        setTimeout(function () { root.classList.remove('scout-loaded'); }, reduceMotion.matches ? 0 : 220);
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var portrait = document.querySelector('.hero-sculpture img');
+        if (!portrait || !portrait.decode) {
+          revealWhenReady();
+          return;
+        }
+        portrait.decode().then(revealWhenReady, revealWhenReady);
+      }, { once: true });
+    })();
+  </script>
   <link rel="icon" href="icon3.png" type="image/png">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@400;600;700&amp;family=Archivo+Black&amp;display=swap"
-    rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@400;600;700&amp;family=Archivo+Black&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@400;600;700&amp;family=Archivo+Black&amp;display=swap"></noscript>
+
   <style>
     *,
     *::before,
@@ -121,6 +156,99 @@
       flex-shrink: 0;
     }
 
+    button.sidebar-logo {
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sidebar:has(.sidebar-logo:focus-visible) { width: var(--sidebar-exp); }
+    .sidebar-logo:focus-visible .sidebar-logo-text { opacity: 1; transform: none; }
+    .sidebar-logo:focus-visible { outline-offset: -3px; }
+
+    .sidebar-scout-report {
+      flex-shrink: 0;
+      margin: -16px 12px 16px;
+      padding: 8px 10px;
+      border-left: 1px solid #84a77b;
+      color: #cedcc8;
+      background: #162018;
+      font-family: var(--font-cond);
+      font-size: .85rem;
+      line-height: 1.3;
+    }
+
+    .walls-nav-slot { position: relative; }
+    .walls-ember-button {
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      width: 40px;
+      height: 40px;
+      transform: translateY(-50%);
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    #sidebar .sidebar-nav a.is-ymir-revealed .walls-marker,
+    #sidebar .sidebar-nav a.is-ymir-revealed .walls-names { opacity: 0; }
+    .walls-ymir {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0;
+      color: #e8cca2;
+      letter-spacing: .14em;
+      font-size: .72rem;
+      pointer-events: none;
+    }
+    #sidebar .sidebar-nav a.is-ymir-revealed .walls-ymir { opacity: 1; }
+
+    .sidebar-nav .walls-marker {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      width: 26px;
+      height: 26px;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+      color: #d8c5a0;
+    }
+    .walls-marker circle { transform-origin: center; opacity: 0; }
+    .sidebar-nav a.is-walls-revealed::before { height: 0; }
+    .sidebar-nav a.is-walls-revealed > svg:not(.walls-marker),
+    #sidebar .sidebar-nav a.is-walls-revealed > span[data-en] { opacity: 0; }
+    .sidebar-nav a.is-walls-revealed .walls-marker { opacity: 1; }
+    .is-walls-revealed .walls-marker circle { animation: wall-lock .42s ease-out both; }
+    .is-walls-revealed .walls-marker circle:nth-child(2) { animation-delay: .18s; }
+    .is-walls-revealed .walls-marker circle:nth-child(3) { animation-delay: .36s; }
+    .is-walls-revealed .walls-marker circle:nth-child(4) { animation-delay: .58s; }
+    @keyframes wall-lock {
+      from { opacity: 0; transform: scale(.4); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .sidebar-nav .walls-names {
+      position: absolute;
+      left: 46px;
+      opacity: 0;
+      pointer-events: none;
+      color: #d8c5a0;
+      font-size: .76rem;
+      letter-spacing: .08em;
+    }
+    .sidebar:is(:hover, .open) a.is-walls-revealed .walls-names { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .is-walls-revealed .walls-marker circle { animation: none; opacity: 1; }
+    }
+
+    .sidebar:not(:hover):not(.open):not(:has(.sidebar-logo:focus-visible)) .sidebar-scout-report {
+      display: none;
+    }
+
     .sidebar-logo img {
       width: 40px;
       height: 40px;
@@ -208,7 +336,7 @@
       transition: opacity var(--ease)
     }
 
-    .sidebar:hover .sidebar-nav a span {
+    .sidebar:hover .sidebar-nav a span[data-en]:not(.walls-names) {
       opacity: 1
     }
 
@@ -1356,7 +1484,7 @@
         visibility: visible;
       }
 
-      .sidebar.open .sidebar-nav a span,
+      .sidebar.open .sidebar-nav a span[data-en]:not(.walls-names),
       .sidebar.open .sidebar-controls button span {
         opacity: 1;
       }
@@ -1433,25 +1561,360 @@
       .hero-sculpture .titan-layer { transition: none; }
     }
 
-    .hero-sculpture .scout-emblem {
+    .scout-emblem {
       position: absolute;
-      z-index: 1;
-      top: clamp(20px, 5vw, 72px);
-      right: clamp(24px, 5vw, 72px);
+      z-index: 4;
+      top: clamp(72px, 22%, 190px);
+      right: clamp(16px, 4vw, 60px);
       width: clamp(44px, 5vw, 76px);
+      padding: 0;
+      border: 0;
+      background: none;
       opacity: 0;
-      transform: translateY(-6px);
-      transition: opacity 180ms ease-out, transform 180ms ease-out;
+      visibility: hidden;
+      transition: opacity .2s ease 1s, visibility 0s 1.2s;
       filter: drop-shadow(0 4px 10px #000);
     }
 
-    .hero-sculpture .titan-layer.is-revealed + .scout-emblem {
+    .scout-emblem img { width: 100%; }
+    #home:has(.titan-layer.is-revealed) .scout-emblem,
+    .scout-emblem:is(:hover, :focus-visible) {
       opacity: 1;
-      transform: none;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .scout-flare, .walls-at-dusk {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scout-flare { z-index: 950; }
+    .walls-at-dusk { z-index: 2; opacity: 0; }
+    .walls-at-dusk.is-playing { animation: dusk-wall 2.4s ease-in-out both; }
+    @keyframes dusk-wall {
+      0%, 100% { opacity: 0; }
+      28%, 62% { opacity: .78; }
+    }
+
+    .hange-notes {
+      position: absolute;
+      right: max(68px, calc(env(safe-area-inset-right) + 52px));
+      bottom: 8px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      color: #bba381;
+      background: transparent;
+      opacity: .7;
+    }
+
+    .hange-notes:is(:hover, :focus-visible) { opacity: 1; }
+    .hange-notes svg { width: 23px; }
+    .hange-dialog .field-note { font-family: Georgia, serif; font-style: italic; line-height: 1.65; }
+
+    .odm-cables {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .odm-cables path {
+      fill: none;
+      stroke: #dce6ed;
+      stroke-width: 1.4;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .odm-cables.is-playing path { animation: odm-grapple 720ms ease-in-out both; }
+
+    @keyframes odm-grapple {
+      0%, 100% { stroke-dashoffset: 1; opacity: 0; }
+      36%, 60% { stroke-dashoffset: 0; opacity: .8; }
+    }
+
+    .wall-maria {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 80px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      border: 0;
+      background: transparent;
+      color: var(--gray);
+    }
+
+    .wall-maria svg { width: 60px; height: 42px; overflow: visible; }
+    .wall-maria .wall-face { opacity: 0; transition: opacity .2s ease; }
+    .wall-maria.is-cracked .wall-face {
+      opacity: 1;
+      transform-box: view-box;
+      transform-origin: center;
+      transform: scale(1.6);
+    }
+
+    .wall-message {
+      position: absolute;
+      top: 6px;
+      left: calc(50% + 54px);
+      max-width: calc(50% - 64px);
+      z-index: 5;
+      pointer-events: none;
+      color: var(--gray-light);
+      font-family: var(--font-cond);
+      font-size: .85rem;
+      letter-spacing: .04em;
+      line-height: 1.2;
+    }
+
+    .sasha-potato {
+      position: absolute;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: 8px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      opacity: .62;
+    }
+
+    .sasha-potato:is(:hover, :focus-visible) { opacity: 1; }
+    .sasha-potato svg { width: 32px; }
+    .sasha-potato .potato-bite, .sasha-potato .potato-crumbs { display: none; }
+    .sasha-potato:is([data-bites="1"], [data-bites="2"]) .bite-one,
+    .sasha-potato[data-bites="2"] .bite-two,
+    .sasha-potato[data-bites="3"] .potato-crumbs { display: inline; }
+    .sasha-potato[data-bites="3"] .potato-body { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wall-maria .wall-face { transition: none; }
+    }
+
+    #contact .contact-info-item { position: relative; }
+
+    .colossal-burst {
+      position: absolute;
+      left: 27px;
+      top: 50%;
+      z-index: 5;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .colossal-ring {
+      position: absolute;
+      inset: -20px auto auto -20px;
+      width: 40px;
+      height: 40px;
+      border: 2px solid #ffc477;
+      border-radius: 50%;
+      animation: colossal-pulse 580ms ease-out both;
+    }
+
+    .colossal-cloud {
+      position: absolute;
+      left: -70px;
+      bottom: -7px;
+      width: 140px;
+      height: 122px;
+      transform-origin: 50% 94%;
+      filter: drop-shadow(0 0 13px #ff713885);
+      animation: colossal-cloud-rise 1050ms ease-out both;
+    }
+
+    .colossal-cloud .cloud-cap { fill: #dc7858; stroke: #ffc287; stroke-width: 1.4; }
+    .colossal-cloud .cloud-core { fill: #ffe2a7; opacity: .83; }
+    .colossal-cloud .cloud-shadow { fill: #75383c; }
+    .colossal-cloud .cloud-base { fill: #bc5947; opacity: .78; }
+
+    @keyframes colossal-pulse {
+      from { opacity: .85; transform: scale(.45); }
+      to { opacity: 0; transform: scale(3.1); }
+    }
+
+    @keyframes colossal-cloud-rise {
+      0% { opacity: 0; transform: scale(.15); }
+      16% { opacity: 1; transform: scale(.6); }
+      46% { opacity: .87; transform: translateY(-5px) scale(1.03); }
+      100% { opacity: 0; transform: translateY(-19px) scale(1.22); }
+    }
+
+    .hero-ocean {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        linear-gradient(180deg, transparent 63%, #83c8ea60 64%, #2b708f35 65%, transparent 89%),
+        repeating-linear-gradient(178deg, transparent 0 9px, #7bb8d211 10px 11px);
+      mask-image: linear-gradient(transparent 56%, #000 72%, transparent 95%);
+    }
+
+    .hero-ocean.is-visible { animation: ocean-memory 2.8s ease-in-out both; }
+    @keyframes ocean-memory {
+      0%, 100% { opacity: 0; }
+      28%, 68% { opacity: .84; }
+    }
+
+    .scout-transmission {
+      position: fixed;
+      top: 20dvh;
+      left: min(60vw, calc(100vw - 178px));
+      z-index: 951;
+      max-width: min(170px, 42vw);
+      padding: 7px 10px;
+      border-left: 2px solid #8ebf83;
+      background: rgba(12, 28, 21, .88);
+      color: #d8ebce;
+      pointer-events: none;
+      font-family: var(--font-cond);
+      font-size: .9rem;
+      letter-spacing: .06em;
+      line-height: 1.25;
+      box-shadow: 0 4px 16px #07171070;
+    }
+
+    .footer-logo { touch-action: manipulation; user-select: none; }
+
+    .footer { position: relative; overflow: hidden; }
+    .footer-paths {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: #e8efff;
+      filter: drop-shadow(0 0 5px #b9ceff) drop-shadow(0 0 14px #a9c2ff);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .55s ease;
+    }
+
+    .footer:has(.footer-logo:is(:hover, :focus-visible), .footer-paths.is-active) .footer-paths {
+      opacity: .8;
+    }
+
+    .footer-easter-eggs {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .footer-easter-eggs button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 8px;
+      border: 0;
+      color: #c8a575;
+      background: transparent;
+    }
+
+    .footer-easter-eggs svg { width: 22px; }
+    .hange-dialog {
+      margin: auto;
+      width: min(90vw, 340px);
+      border: 1px solid #795b3e;
+      border-radius: 12px;
+      padding: 24px;
+      color: #f8e5cb;
+      background: #241910;
+      text-align: center;
+    }
+
+    .hange-dialog::backdrop { background: #000a; }
+    .hange-dialog svg { display: block; width: 104px; margin: 8px auto 16px; }
+    .hange-dialog p { margin: 8px 0 16px; }
+    .hange-dialog .btn { color: inherit; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .footer-paths { transition: none; }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      html.titan-unlocked { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2248%22%20viewBox%3D%220%200%2056%2048%22%3E%0A%3Cpath%20d%3D%22M2%202%209%203%2043%2031%2038%2037%205%208Z%22%20fill%3D%22%23e5edf5%22%20stroke%3D%22%2314171d%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22m5%205%2035%2029M10%2010l3-3m3%208%203-3m3%208%203-3m3%208%203-3m3%208%203-3%22%20stroke%3D%22%2378899e%22%20stroke-width%3D%221.2%22%2F%3E%0A%3Cpath%20d%3D%22m35%2036%208-9%204%203-3%204%209%208-4%204-9-8-2%202Z%22%20fill%3D%22%235d493a%22%20stroke%3D%22%2316151a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22m45%2037-2%202m5%200-2%202m5%200-2%202%22%20stroke%3D%22%23c5ae81%22%20stroke-width%3D%221.2%22%2F%3E%0A%3C%2Fsvg%3E") 2 2, auto; }
+      :is(a, button, summary) { cursor: pointer; }
+      :is(input, textarea) { cursor: text; }
+    }
+
+    .scout-blade-trail {
+      position: fixed;
+      height: 5px;
+      border-radius: 100% 25% 65% 25%;
+      background: linear-gradient(90deg, transparent, #760018 28%, #e93b55 78%, #ff8592);
+      box-shadow: 0 0 7px #b41534;
+      transform-origin: left center;
+      pointer-events: none;
+      z-index: 10000;
+    }
+
+    .scout-blade-trail::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      right: 25%;
+      top: 7px;
+      border-radius: 50%;
+      background: #d82b47;
+    }
+
+    .hero-easter-egg {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .hero-duster {
+      top: 32px;
+      right: 26px;
+      width: 66px;
+      color: #d6c3a3;
+    }
+
+    .hero-duster.is-playing { animation: levi-sweep 850ms ease-out both; }
+
+    .hero-horse {
+      left: 0;
+      bottom: 18px;
+      width: 78px;
+      color: #a89887;
+      filter: drop-shadow(0 3px 6px #000);
+    }
+
+    .hero-horse.is-playing { animation: jean-cameo 2.8s linear both; }
+
+    @keyframes levi-sweep {
+      0% { opacity: 0; transform: translateX(20px) rotate(-30deg); }
+      25% { opacity: .95; }
+      65% { opacity: .8; transform: translateX(-65px) rotate(22deg); }
+      100% { opacity: 0; transform: translateX(-100px) rotate(-10deg); }
+    }
+
+    @keyframes jean-cameo {
+      0% { opacity: 0; transform: translateX(-80px); }
+      18% { opacity: .76; }
+      74% { opacity: .76; }
+      100% { opacity: 0; transform: translateX(90vw); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-sculpture .scout-emblem { transition: none; }
+      .hero-easter-egg { animation: none !important; }
     }
 
     .hero-sculpture canvas[hidden] { display: none; }
@@ -1492,7 +1955,13 @@
     }
 
     .hero-btns { justify-content: flex-start; }
-    [data-theme="light"] .hero-sculpture :is(img, canvas) { opacity: .24; }
+    [data-theme="light"] .hero-sculpture :where(img, canvas:not(.tatakae-reflection)) {
+      mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221672%22%20height%3D%22941%22%20viewBox%3D%220%200%201672%20941%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22feather%22%20x%3D%22-10%25%22%20y%3D%22-10%25%22%20width%3D%22120%25%22%20height%3D%22120%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2210%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22white%22%20filter%3D%22url%28%23feather%29%22%20d%3D%22M967%20252%20Q959%20207%201006%20161%20Q1021%20115%201072%2099%20Q1084%2059%201140%2050%20Q1190%2014%201250%2013%20Q1283%205%201319%2027%20Q1384%2019%201426%2067%20Q1470%2080%201491%20129%20Q1534%20154%201534%20204%20Q1573%20228%201556%20281%20Q1583%20321%201546%20366%20L1531%20441%20Q1528%20500%201470%20532%20L1465%20633%20Q1510%20650%201514%20710%20L1672%20791%20V941%20H852%20Q896%20897%201014%20843%20L1121%20767%20L1121%20665%20Q1073%20617%201061%20550%20Q1054%20498%201039%20459%20Q1023%20417%201038%20385%20Q1011%20360%201008%20331%20Q979%20308%20967%20252Z%22%2F%3E%3C%2Fsvg%3E");
+      mask-repeat: no-repeat;
+      mask-size: var(--portrait-mask-width, 100%) var(--portrait-mask-height, 100%);
+      mask-position: right center;
+      opacity: .88;
+    }
 
     @media (max-width: 900px), (max-width: 1100px) and (pointer: coarse) {
       #home {
@@ -1707,10 +2176,430 @@
     @media (pointer: coarse) {
       .contact-form input, .contact-form textarea { font-size: 1rem; }
     }
+    .titan-heading-trigger {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: inherit;
+      cursor: default;
+    }
+
+    .section-titan-reveal:not([hidden]) {
+      display: inline-block;
+      width: clamp(54px, 7vw, 76px);
+      margin-inline-start: 8px;
+      vertical-align: middle;
+      pointer-events: none;
+      animation: section-titan-glimpse 5s both;
+    }
+
+    .section-titan-reveal svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 4px #200b13a0);
+    }
+
+    @keyframes section-titan-glimpse {
+      0%, 91% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .section-titan-reveal:not([hidden]) .section-titan-crack {
+      transform-origin: center;
+      animation: section-wall-break 320ms ease-out both;
+    }
+    .section-titan-reveal:not([hidden]) .section-titan-face {
+      transform-origin: center;
+      animation: section-titan-emerge 520ms ease-out 120ms both;
+    }
+    @keyframes section-wall-break {
+      from { opacity: 0; transform: scale(.65); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes section-titan-emerge {
+      0% { opacity: 0; transform: translateY(7px) scale(.76); filter: brightness(.75); }
+      64% { opacity: 1; transform: translateY(-1px) scale(1.06); filter: brightness(1.24); }
+      100% { opacity: 1; transform: none; filter: brightness(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .section-titan-reveal:not([hidden]),
+      .section-titan-reveal:not([hidden]) :is(.section-titan-crack, .section-titan-face) { animation: none; }
+    }
+
+    .hidden-keepsake {
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: 8px;
+      z-index: 6;
+      color: var(--white);
+      text-align: left;
+    }
+    .hidden-keepsake summary {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-left: auto;
+      list-style: none;
+      color: #ac8263;
+      opacity: .66;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .hidden-keepsake summary::-webkit-details-marker { display: none; }
+    .hidden-keepsake summary:is(:hover, :focus-visible), .hidden-keepsake[open] summary { opacity: 1; }
+    .hidden-keepsake summary svg { width: 24px; height: 24px; }
+    .keepsake-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .keepsake-reveal {
+      position: absolute;
+      right: 0;
+      bottom: 46px;
+      width: min(210px, calc(100vw - 48px));
+      padding: 10px;
+      border: 1px solid var(--gray-dark);
+      border-radius: 8px;
+      background: var(--black-card);
+      box-shadow: 0 6px 15px #0003;
+      font: italic .86rem/1.35 Georgia, serif;
+    }
+    .keepsake-reveal svg { display: block; width: 100%; height: auto; }
+    .keepsake-reveal figcaption { margin-top: 6px; }
+    .hidden-keepsake[open] .keepsake-reveal { animation: keepsake-open .26s ease-out both; }
+    .footer:has(.scarf-keepsake[open]) { overflow: visible; }
+    .scarf-keepsake summary { color: #bb3442; }
+    .scarf-keepsake .keepsake-reveal {
+      width: min(184px, calc(100vw - 48px));
+      padding: 8px 12px;
+      background: #201416;
+      border-color: #61303a;
+    }
+    @keyframes keepsake-open {
+      from { opacity: 0; transform: translateY(6px) scale(.96); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hidden-keepsake[open] .keepsake-reveal { animation: none; }
+    }
+
+    .hidden-keepsake.character-keepsake { right: max(66px, calc(env(safe-area-inset-right) + 50px)); }
+
+    .reiner-plaque {
+      position: relative;
+      height: 48px;
+      margin: 5px auto;
+      width: 132px;
+      color: #ead6b0;
+      font: 700 .91rem/1 var(--font-cond);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .reiner-plaque span {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 2px ridge #b79866;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #5c4937, #32281f);
+      backface-visibility: hidden;
+    }
+
+    .character-keepsake[open] .reiner-front { animation: reiner-front 2.15s ease-in-out both; }
+    .character-keepsake[open] .reiner-back { animation: reiner-back 2.15s ease-in-out both; }
+    @keyframes reiner-front {
+      0%, 18% { transform: rotateY(0); }
+      43%, 100% { transform: rotateY(180deg); }
+    }
+    @keyframes reiner-back {
+      0%, 18% { transform: rotateY(-180deg); }
+      43%, 57% { transform: rotateY(0) rotate(0); }
+      67% { transform: rotateY(-12deg) rotate(-7deg); }
+      80%, 100% { transform: rotateY(0) rotate(10deg); }
+    }
+
+    .historia-reveal { text-align: center; max-width: 154px; }
+    .historia-reveal svg { width: 90px; margin: 0 auto 6px; }
+    .historia-reveal .historia-stamp { display: inline-block; font-weight: 700; color: var(--white); }
+    .historia-turn {
+      display: grid;
+      justify-items: center;
+      width: 100%;
+      padding: 2px 0;
+      border: 0;
+      color: inherit;
+      background: none;
+      font: inherit;
+    }
+    .historia-turn[aria-pressed="true"] svg { transform: scaleX(-1); }
+    .historia-turn svg { transition: transform 220ms ease-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reiner-front { display: none !important; }
+      .character-keepsake[open] .reiner-back { animation: none; }
+      .historia-turn svg { transition: none; }
+    }
+
+    .sea-window {
+      position: fixed;
+      inset: 0;
+      width: min(92vw, 930px);
+      max-width: none;
+      max-height: 88dvh;
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #737a78;
+      border-radius: 8px;
+      background: #344751;
+      color: #fff4db;
+    }
+
+    .sea-window::backdrop { background: #070d14d9; }
+    .sea-panorama {
+      position: relative;
+      display: grid;
+      place-items: end center;
+      isolation: isolate;
+      min-height: clamp(220px, 52dvh, 490px);
+      background: #344751;
+    }
+
+    .sea-window[open] .sea-panorama {
+      background:
+        linear-gradient(transparent 72%, #09121a85),
+        url("ocean-beyond.webp") center / cover no-repeat,
+        #344751;
+    }
+
+    .sea-window .sea-caption {
+      z-index: 1;
+      margin: 0;
+      padding: 12px 22px 26px;
+      font: italic clamp(1rem, 2.7vw, 1.4rem)/1.4 Georgia, serif;
+      text-align: center;
+      text-shadow: 0 1px 5px #09121a;
+    }
+
+    .sea-freedom {
+      display: inline-block;
+      font: 600 clamp(1.65rem, 5vw, 2.75rem)/1.15 "Yu Mincho", "Hiragino Mincho ProN", serif;
+      letter-spacing: .13em;
+      cursor: help;
+    }
+
+    .sea-freedom-reading {
+      display: block;
+      margin-top: 5px;
+      min-height: 1.2em;
+      opacity: 0;
+      font: .88rem/1.2 system-ui, sans-serif;
+      transition: opacity .18s ease;
+    }
+
+    .sea-freedom:focus-visible + .sea-freedom-reading { opacity: 1; }
+    @media (any-hover: hover) {
+      .sea-freedom:hover + .sea-freedom-reading { opacity: 1; }
+    }
+
+    .sea-window[open] .sea-caption { animation: sea-caption-in 1.2s ease .7s both; }
+    @keyframes sea-caption-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .sea-jamb {
+      position: absolute;
+      inset-block: 0;
+      width: 46%;
+      z-index: 2;
+      background:
+        repeating-linear-gradient(0deg, #1e232b80 0 2px, transparent 3px 34px),
+        linear-gradient(95deg, #303238, #565151 89%, #292a30);
+      box-shadow: 0 0 25px #111727a6;
+      pointer-events: none;
+    }
+
+    .sea-jamb-left { left: 0; --wall-travel: -102%; }
+    .sea-jamb-right { right: 0; --wall-travel: 102%; }
+    .sea-window[open] .sea-jamb { animation: sea-opening 1.35s cubic-bezier(.5, 0, .25, 1) both; }
+    @keyframes sea-opening {
+      0%, 16% { transform: translateX(0); }
+      100% { transform: translateX(var(--wall-travel)); }
+    }
+
+    .sea-close { position: absolute; top: 9px; right: 9px; z-index: 3; }
+    .sea-close .btn { color: #fff4db; background: #172631df; border-color: #ffffff60; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sea-window[open] .sea-caption { animation: none; }
+      .sea-freedom-reading { transition: none; }
+      .sea-window[open] .sea-jamb { animation: none; transform: translateX(var(--wall-travel)); }
+    }
+
+    .erwin-map-panel { position: relative; }
+    .erwin-map-marker {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+    }
+    .erwin-world-map:not([hidden]) { animation: keepsake-open .35s ease-out both; }
+
+    .long-march {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 900;
+      height: clamp(138px, 30vh, 255px);
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(transparent, #615653b8 57%, #1b1719 100%);
+    }
+    .long-march.is-playing { animation: march-mist 4.5s ease-in-out both; }
+    .long-march svg {
+      position: absolute;
+      left: 50%;
+      width: max(100%, 720px);
+      height: 100%;
+      transform: translateX(-50%);
+    }
+    .long-march.is-playing .march-column { animation: march-stride 980ms ease-in-out infinite alternate; }
+    .long-march.is-playing .march-column:nth-child(even) { animation-delay: -490ms; }
+    @keyframes march-stride {
+      from { transform: translateY(0); }
+      to { transform: translateY(4px); }
+    }
+    .long-march.is-playing .march-titans { animation: march-pass 4.5s linear both; }
+    @keyframes march-mist {
+      0%, 100% { opacity: 0; }
+      18%, 74% { opacity: .92; }
+    }
+    @keyframes march-pass {
+      from { transform: translateX(-135px); }
+      to { transform: translateX(125px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .long-march.is-playing { animation: none; opacity: .92; }
+      .long-march.is-playing :is(.march-titans, .march-column), .erwin-world-map:not([hidden]) { animation: none; }
+    }
+
+    html:not(.titan-unlocked) :is(.wall-maria, .wall-message, .scout-emblem,
+      .hidden-keepsake, .sasha-potato, .hange-notes, .footer-easter-eggs, .footer-paths,
+      .section-titan-reveal, .sidebar-scout-report) {
+      display: none;
+    }
+
+    html:not(.titan-unlocked) :is(.sidebar-logo, .titan-heading-trigger) { cursor: inherit; }
+    .sidebar-logo:disabled, .titan-heading-trigger:disabled { opacity: 1; }
+
+
+    html:not(.titan-unlocked) .aot-extra { display: none; }
+    .aot-button {
+      background: transparent; border: 0; color: #bc9466; padding: 0;
+    }
+    .aot-button { width: 44px; height: 44px; cursor: pointer; opacity: .65; }
+    .aot-button:is(:hover, :focus-visible) { opacity: 1; }
+    .aot-button svg { width: 23px; }
+    .sea-crack { position: absolute; right: 0; top: 58%; z-index: 6; }
+    .sea-crack svg { height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; }
+    .footer-easter-eggs .rumbling-footprint { color: #de7769; }
+    .footer-easter-eggs .rumbling-footprint svg { width: 23px; height: 23px; }
+    .rumbling-footprint:is(:hover, :focus-visible) svg { filter: drop-shadow(0 0 4px #d53f31); }
+    .selected-grid { position: relative; }
+    .selected-grid > article { position: relative; }
+    .project-paths {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; opacity: 0; color: #d5a369;
+    }
+    .project-paths path { fill: none; stroke: currentColor; stroke-width: .3; stroke-dasharray: 1; }
+    .project-paths circle { fill: currentColor; }
+    .project-paths.is-playing { animation: project-paths-glow 2.8s ease both; }
+    .project-paths.is-playing path { animation: project-paths-draw 1.6s ease-out both; }
+    @keyframes project-paths-glow { 0%, 100% { opacity: 0; } 30%, 75% { opacity: .65; } }
+    @keyframes project-paths-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: no-preference) {
+      #flame-canvas.is-rumbling { animation: flame-rumble 2.4s ease-in-out 3; }
+    }
+    @keyframes flame-rumble {
+      0%, 100% { transform: none; }
+      42% { transform: scale(1.035) translateX(5px); filter: brightness(1.45); }
+      68% { transform: scale(1.02) translateX(-3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .project-paths.is-playing, .project-paths.is-playing path { animation: none; }
+    }
+
+    .rumbling-fracture {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; opacity: 0;
+    }
+    .rumbling-fracture path { fill: none; stroke: #bf6251; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+    .is-rumbling-started .rumbling-fracture { animation: rumbling-fracture 2.4s ease-out both; }
+    @keyframes rumbling-fracture {
+      0% { opacity: 0; stroke-dashoffset: 1; }
+      45% { opacity: .75; stroke-dashoffset: 0; }
+      100% { opacity: 0; stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .is-rumbling-started .rumbling-fracture { animation: none; }
+    }
+
+    .scout-loader { display: none; }
+    :is(.scout-loading, .scout-loaded) .scout-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      background: #101014;
+      pointer-events: none;
+    }
+    .scout-loading .scout-loader { pointer-events: auto; }
+    .scout-loader svg {
+      width: 64px;
+      height: 64px;
+      fill: none;
+      stroke: #a89a89;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+    .scout-loader g { animation: scout-pulse 1.35s ease-in-out infinite; }
+    .scout-loader g:nth-child(2) { animation-delay: .16s; }
+    .scout-loader g:nth-child(3) { animation-delay: .32s; }
+    .scout-loaded .scout-loader { opacity: 0; transition: opacity 200ms ease-out; }
+    @keyframes scout-pulse {
+      0%, 100% { opacity: .24; }
+      45% { opacity: .9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scout-loader g { animation: none; }
+      .scout-loaded .scout-loader { display: none; }
+    }
   </style>
 </head>
 
 <body>
+  <div class="scout-loader" role="status" aria-label="Loading portfolio">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g>
+        <circle cx="32" cy="32" r="24"/>
+        <path d="M28 8a4 4 0 0 1 8 0m20 20a4 4 0 0 1 0 8m-20 20a4 4 0 0 1-8 0M8 36a4 4 0 0 1 0-8"/>
+      </g>
+      <g>
+        <circle cx="32" cy="32" r="16"/>
+        <path d="M29 16a3 3 0 0 1 6 0m13 13a3 3 0 0 1 0 6m-13 13a3 3 0 0 1-6 0M16 35a3 3 0 0 1 0-6"/>
+      </g>
+      <g>
+        <circle cx="32" cy="32" r="8"/>
+        <path d="M30 24a2 2 0 0 1 4 0m6 6a2 2 0 0 1 0 4m-6 6a2 2 0 0 1-4 0m-6-6a2 2 0 0 1 0-4"/>
+      </g>
+    </svg>
+  </div>
   <canvas id="flame-canvas" aria-hidden="true"></canvas>
   <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24">
       <line x1="3" y1="6" x2="21" y2="6" />
@@ -1719,10 +2608,11 @@
     </svg></button>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <nav class="sidebar" id="sidebar">
-    <div class="sidebar-logo">
-      <img src="icon3.png" alt="Logo">
+    <button class="sidebar-logo" type="button" disabled aria-label="Mohamed M. Balali logo">
+      <img src="icon3.png" alt="">
       <span class="sidebar-logo-text">MOHAMED M. <span style="color: var(--red)">BALALI</span></span>
-    </div>
+    </button>
+    <p class="sidebar-scout-report" role="status" hidden data-en="Scout Regiment dispatch. The gates are clear. Advance beyond Wall Maria." data-fr="Dépêche du Bataillon d’exploration. Les portes sont dégagées. Avancez au-delà du mur Maria.">Scout Regiment dispatch. The gates are clear. Advance beyond Wall Maria.</p>
     <div class="sidebar-nav">
       <a href="#home" class="active" data-section="home"><svg viewBox="0 0 24 24">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -1759,10 +2649,22 @@
           <line x1="2" y1="12" x2="22" y2="12" />
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
         </svg><span data-en="Languages" data-fr="Langues">Languages</span></a>
+      <div class="walls-nav-slot">
       <a href="#contact" data-section="contact"><svg viewBox="0 0 24 24">
           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
           <polyline points="22,6 12,13 2,6" />
-        </svg><span data-en="Contact" data-fr="Contact">Contact</span></a>
+        </svg><span data-en="Contact" data-fr="Contact">Contact</span>
+        <svg class="walls-marker" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13.4" stroke-width="1.7" stroke-dasharray="17 2 11 2"/>
+          <circle cx="16" cy="16" r="9" stroke-width="1.4" stroke-dasharray="9 1.4"/>
+          <circle cx="16" cy="16" r="4.7" stroke-width="1.25"/>
+          <circle cx="16" cy="16" r="1.25" style="fill:#e6774a;stroke:none"/>
+        </svg>
+        <span class="walls-names" aria-hidden="true">Maria · Rose · Sina</span>
+        <span class="walls-ymir" aria-hidden="true">Ymir</span>
+      </a>
+      <button class="walls-ember-button" type="button" aria-label="Inspect the ember" hidden></button>
+      </div>
     </div>
     <div class="sidebar-controls">
       <button id="langToggle"><svg viewBox="0 0 24 24">
@@ -1782,10 +2684,26 @@
           <img src="image.png" alt="" fetchpriority="high">
           <canvas hidden></canvas>
           <canvas class="titan-layer" width="1672" height="941"></canvas>
-          <svg class="scout-emblem" viewBox="0 0 500 647" role="img" aria-label="Wings of Freedom — Attack on Titan">
-            <image href="scout-emblem.png" width="500" height="647"/>
-          </svg>
+          <canvas class="tatakae-reflection" width="1672" height="941" hidden></canvas>
         </div>
+        <button class="scout-emblem" type="button" aria-label="Send a Scout smoke signal">
+          <img data-src="scout-emblem.png" alt="">
+        </button>
+        <div class="hero-ocean" aria-hidden="true"></div>
+        <button class="aot-extra aot-button sea-crack" type="button" aria-label="Beyond the Walls" aria-haspopup="dialog" data-open-sea>
+          <svg viewBox="0 0 36 52" aria-hidden="true"><path d="m34 2-13 13 5 10-14 9 4 8L2 50m10-16L3 26m23-1 8-4"/></svg>
+        </button>
+        <svg class="odm-cables" aria-hidden="true"><path pathLength="1"/><path pathLength="1"/></svg>
+        <svg class="hero-easter-egg hero-duster" viewBox="0 0 80 38" aria-hidden="true">
+          <path d="m31 19 41-10" fill="none" stroke="#a06c4c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M37 13C23 5 11 9 4 21c9 9 23 12 35-1z" fill="currentColor"/>
+          <path d="m11 20 23-3m-18 7 18-5" fill="none" stroke="#8f7860" stroke-width="1.3"/>
+          <path d="M6 7h9M1 29h13m2 5h10" stroke="#e9ab66" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <svg class="hero-easter-egg hero-horse" viewBox="0 0 92 65" aria-hidden="true">
+          <path fill="currentColor" d="M17 27C11 22 6 26 1 35c7-3 11-2 15-1l2 8-5 17h6l8-15 8 1 2 14h6l-1-17c6 0 11-2 15-6l10 7 2 16h6l-1-20-7-9 7-12 10 5 7-5-4-5-9-4-3-8-4 7-6-4-1 8-11 12c-9 3-19 0-29 1z"/>
+          <circle cx="79" cy="14" r="1.2" fill="#1e170f"/>
+        </svg>
         <div class="hero-content">
           <h1 class="hero-name">MOHAMED MONDIR <span class="red">BALALI</span></h1>
           <p class="hero-tag" data-en="Systems Integration &amp; Software Engineering" data-fr="Intégration de systèmes et génie logiciel">Systems Integration &amp; Software Engineering</p>
@@ -1805,8 +2723,47 @@
       </div>
     </section>
     <section id="projects" aria-labelledby="selected-work-heading">
-      <h2 class="section-title reveal" id="selected-work-heading" data-en="Selected work" data-fr="Projets sélectionnés">Selected work</h2>
+      <button class="wall-maria" type="button" aria-label="Inspect the wall" aria-pressed="false">
+        <svg viewBox="0 0 60 42" aria-hidden="true">
+          <path d="M13 21h34m-23 3h14" stroke="currentColor" stroke-width="1" opacity=".5"/>
+          <g class="wall-face">
+            <path d="m0 18 9-5 6 3 8-8 8 3 9-6 8 8 10-2 5 8-7 6 3 9-9 5-8-2-10 5-9-3-12 2-3-9Z" fill="#191215" stroke="#896064"/>
+            <path d="M15 33l8-5h15l8 5 6 5-12 1-9 3-10-3-11 1Z" fill="#7e3031"/>
+            <path d="M19 17c0-8 4-13 11-14 7-1 13 3 14 12l-1 10-4 7-8 5-8-4-4-8Z" fill="#a84542" stroke="#4b2026" stroke-width="1"/>
+            <path d="M21 15q1-10 9-11 9-1 12 10l-7-4-4 4-4-4Z" fill="#d68d76"/>
+            <path d="M22 10l4 1 2 5m-3-9 4 3 2 3m2-8 2 4 3 3m1-4 2 4m-20 9 3 5 1 5m-2-10 3 5m15-7-2 7-2 5m2-10-3 5" fill="none" stroke="#e48373" stroke-width=".8" stroke-linecap="round"/>
+            <path d="m21 17 6-1 4 2-3 3-5-1zm12 1 4-2 5 1-2 3-5 1Z" fill="#291c24"/>
+            <path d="m24 18 4 1m8 0 4-1" stroke="#ffe0ad" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="m32 16-3 8 3 2 3-2Z" fill="#dc9d83"/>
+            <path d="M23 26q8 3 17-1l-2 7q-6 5-13 0Z" fill="#e5c5a5" stroke="#46222a" stroke-width="1"/>
+            <path d="M24 29q8 2 15-1m-13-1 1 5m2-4 1 6m2-6v6m3-7-1 6m4-7-1 5" fill="none" stroke="#7d4a47" stroke-width=".6"/>
+            <path d="m19 18-2 3 3 5m24-8 2 3-3 5m-16 8-2 5m11-5 2 5" fill="none" stroke="#c5685b" stroke-width="1"/>
+          </g>
+        </svg>
+      </button>
+      <p class="wall-message" role="status" hidden data-en="The walls have eyes." data-fr="Les murs ont des yeux.">The walls have eyes.</p>
+      <h2 class="section-title reveal" id="selected-work-heading">
+        <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-projects" data-en="Selected work" data-fr="Projets sélectionnés">Selected work</button>
+        <span class="section-titan-reveal" id="titan-projects" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-projects-title">
+              <title id="titan-projects-title" data-en="War Hammer Titan" data-fr="Titan Marteau d’armes">War Hammer Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="M29 21 42 10q18-9 35 1l12 12-1 31-9 16-17 9-18-7-11-14Z" fill="#dde1df" stroke="#667780" stroke-width="2"/>
+<path d="m34 32 19 5 9 7 8-7 15-6m-49 14 15 1 11 8 12-9h11m-44 7 14 2 7 7 8-7 13-3M49 67l13 5 14-6M62 15v18" stroke="#62717b" stroke-width="2" fill="none"/>
+<path d="m39 32 17 6-5 3-12-4m44-5-16 6 5 3 10-4" fill="#22212b"/>
+<path d="m48 57 3 8m5-6 2 9m6-8v10m7-11-2 9m8-12-3 10" stroke="#424552" stroke-width="2"/></g>
+            </svg>
+          </span>
+      </h2>
       <div class="selected-grid">
+        <svg class="project-paths aot-extra" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M50 27V57L24 82M50 57l26 25"/>
+          <circle cx="50" cy="57" r=".8"/><circle cx="24" cy="82" r=".8"/><circle cx="76" cy="82" r=".8"/>
+        </svg>
         <article class="project-card selected-card selected-feature reveal">
           <div class="selected-copy">
             <p class="exp-date" data-en="Systems integration" data-fr="Intégration de systèmes">Systems integration</p>
@@ -2053,7 +3010,27 @@
     <section id="experience">
       <div class="reveal">
         <p class="section-label" data-en="Career Path" data-fr="Parcours Professionnel">Career Path</p>
-        <h2 class="section-title" data-en="EXPERIENCE" data-fr="EXPERIENCE">EXPERIENCE</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-experience" data-en="EXPERIENCE" data-fr="EXPERIENCE">EXPERIENCE</button>
+          <span class="section-titan-reveal" id="titan-experience" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-experience-title">
+              <title id="titan-experience-title" data-en="Attack Titan" data-fr="Titan Assaillant">Attack Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="M20 76 23 41 27 20 43 8 66 5 90 13 103 30l-1 29 10 24-27-7-48 3Z" fill="#272123" stroke="#6a4647"/>
+<path d="m32 35 12-13 18-7 20 10 9 15-7 23-12 13-15 2-20-14Z" fill="#a57861"/>
+<path d="m32 40-12-7 12 18m59-12 11-7-12 19" fill="#b57c63"/>
+<path d="M29 48 36 23 56 11 68 12 52 28 49 45 41 62 40 36m35-18 14 9 7 22-4 22-10-28-8-10Z" fill="#2e2425"/>
+<path d="m42 44 17 4-3 5-14-3m25-2 14-6-2 9-12 2" fill="#172729"/>
+<path d="m47 48 7 2m18 0 5-3" stroke="#91e9be" stroke-width="2"/>
+<path d="M44 56q19 9 39-2l-8 17-13 6-13-8Z" fill="#311d24"/>
+<path d="m48 59 8 4 10 1 13-6-4 7-9 4-12-2Z" fill="#e7d5b2"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="exp-list">
         <div class="exp-card reveal">
@@ -2152,11 +3129,71 @@
           </div>
         </div>
       </div>
+      <details class="hidden-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Levi’s teacup" data-fr="La tasse de Livaï">Levi’s teacup</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5ZM17 9h2a2 2 0 0 1 0 4h-2M3 20h17M8 5h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <figure class="keepsake-reveal"><svg viewBox="0 0 170 33" aria-hidden="true"><ellipse cx="86" cy="20" rx="46" ry="10" fill="#b99e7c"/><ellipse cx="86" cy="18" rx="37" ry="6" fill="#dcc9a7"/><path d="M59 19q28 9 54 0" fill="none" stroke="#8c745a"/></svg><figcaption data-en="The cup is clean. The shelf isn’t." data-fr="La tasse est propre. L’étagère, un peu moins.">The cup is clean. The shelf isn’t.</figcaption></figure>
+      </details>
+      <details class="hidden-keepsake character-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Reiner’s nameplate" data-fr="La plaque de Reiner">Reiner’s nameplate</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h8m-8 4h5" stroke="currentColor" stroke-width="1.4"/></svg>
+        </summary>
+        <div class="keepsake-reveal">
+          <div class="reiner-plaque">
+            <span class="reiner-front" data-en="Soldier" data-fr="Soldat">Soldier</span>
+            <span class="reiner-back" data-en="Warrior" data-fr="Guerrier">Warrior</span>
+          </div>
+        </div>
+      </details>
     </section>
     <section id="skills">
+      <button class="hange-notes" type="button" aria-label="Open Hange’s field notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M4 3h15v18H4zM8 3v18m3-5 2-6 4 2-1 5zM2 7h4m-4 5h4m-4 5h4"/>
+        </svg>
+      </button>
+      <button class="sasha-potato" type="button" aria-label="Take a bite of Sasha’s potato" data-bites="0">
+        <svg viewBox="0 0 38 30" aria-hidden="true">
+          <defs>
+            <mask id="sasha-bites" maskUnits="userSpaceOnUse" x="0" y="0" width="38" height="30">
+              <rect width="38" height="30" fill="white"/>
+              <circle class="potato-bite bite-one" cx="31" cy="7" r="8" fill="black"/>
+              <circle class="potato-bite bite-two" cx="27" cy="20" r="10" fill="black"/>
+            </mask>
+          </defs>
+          <g class="potato-body" mask="url(#sasha-bites)">
+            <path d="M5 11C9 3 21 1 29 5c8 5 8 15 1 20C20 31 1 26 3 17z" fill="#bd843e" stroke="#f0b96b"/>
+            <path d="m10 13 2 1m10-5 2 1m-10 12 2 1" stroke="#76512c" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="potato-crumbs" fill="#c99455">
+            <circle cx="9" cy="20" r="2"/><circle cx="17" cy="24" r="1.4"/><circle cx="25" cy="18" r="2.2"/>
+            <circle cx="30" cy="24" r="1.3"/><circle cx="15" cy="15" r="1.1"/>
+          </g>
+        </svg>
+      </button>
       <div class="reveal">
         <p class="section-label" data-en="Technical Arsenal" data-fr="Arsenal Technique">Technical Arsenal</p>
-        <h2 class="section-title" data-en="SKILLS" data-fr="COMPETENCES">SKILLS</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-skills" data-en="SKILLS" data-fr="COMPETENCES">SKILLS</button>
+          <span class="section-titan-reveal" id="titan-skills" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-skills-title">
+              <title id="titan-skills-title" data-en="Armored Titan" data-fr="Titan Cuirassé">Armored Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="m24 26 11-14 19-6 19 1 19 11 8 21-6 27-16 13-30 2-20-16Z" fill="#843d36" stroke="#4a2527" stroke-width="2"/>
+<path d="m32 24 14-12 15-3-4 22-15 5Zm31-15 16 4 12 10-15 13-14-5Zm-35 25 11 5 7 13-10 12-7-7Zm67 0-11 4-8 14 9 12 8-7ZM43 58l9 3 10-4 10 4 10-3-5 15-15 6-13-5Z" fill="#c6aa7b" stroke="#6c4835" stroke-width="1.6"/>
+<path d="m42 38 14 4-4 5-8-2m32-7-11 4 3 5 8-3" fill="#2c2227"/>
+<path d="m48 43 5 1m15 0 5-1" stroke="#fff0a5" stroke-width="1.8"/>
+<path d="m52 65 10 3 11-4m-17-11 6-13 5 13" stroke="#eed0a0" stroke-width="2" fill="none"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="skills-grid">
         <div class="skill-card reveal">
@@ -2289,7 +3326,26 @@
     <section id="about">
       <div class="reveal">
         <p class="section-label" data-en="Who I Am" data-fr="Qui suis-je">Who I Am</p>
-        <h2 class="section-title" data-en="Education &amp; profile" data-fr="Formation et profil">Education &amp; profile</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-about" data-en="Education &amp; profile" data-fr="Formation et profil">Education &amp; profile</button>
+          <span class="section-titan-reveal" id="titan-about" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-about-title">
+              <title id="titan-about-title" data-en="Female Titan" data-fr="Titan Féminin">Female Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="M24 35 28 18 45 8 69 6 88 14l12 19-4 34-17 12-35 1-19-16Z" fill="#b99b64" stroke="#674b3e" stroke-width="2"/>
+<path d="m35 34 11-14 18-4 18 12 8 13-8 22-13 13-11 1-14-12Z" fill="#d8a28c"/>
+<path d="m33 40 8-14 10-9 17-6-4 13-15 10-11 26m44-40 14 12-3 24-5 12-5-30-13-18" fill="#e1bf82"/>
+<path d="m41 51 10-2 8 14-10 4m35-16-10-2-8 15 9 4" fill="#9f4a47"/>
+<path d="m43 40 12-2 6 4-5 5-10-2m36-5-12-2-5 4 4 5 10-2" fill="#5f3338"/>
+<path d="m48 42 8 1m14 0 7-1" stroke="#a9e2f6" stroke-width="2"/>
+<path d="m63 42-3 12 6 1m-13 10 10 3 11-4" fill="none" stroke="#763b41" stroke-width="1.6"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="about-grid">
         <div class="about-text reveal">
@@ -2326,7 +3382,26 @@
     <section id="certifications">
       <div class="reveal">
         <p class="section-label" data-en="Credentials" data-fr="Certifications">Credentials</p>
-        <h2 class="section-title" data-en="CERTIFICATIONS" data-fr="CERTIFICATIONS">CERTIFICATIONS</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-certifications" data-en="CERTIFICATIONS" data-fr="CERTIFICATIONS">CERTIFICATIONS</button>
+          <span class="section-titan-reveal" id="titan-certifications" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-certifications-title">
+              <title id="titan-certifications-title" data-en="Jaw Titan" data-fr="Titan Mâchoire">Jaw Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="m23 78 6-19-5-21 5-18 14-12 20-5 23 9 12 15 1 25 10 25-21 5-37-3Z" fill="#6a5037" stroke="#372d2d" stroke-width="2"/>
+<path d="m32 28 16-11 15-2 19 6 10 12-4 17-11 18-16 11-16-9-12-17Z" fill="#c2bba9"/>
+<path d="m37 35 12 3 10 8-14 4-10-5m49-10-12 3-8 8 13 4 10-6" fill="#2c252c"/>
+<path d="m45 43 7 1m20 0 7-2" stroke="#ffe2a1" stroke-width="2"/>
+<path d="m35 49 8 9 12 2 7-5 8 5 14-3 6-9-4 18-10 12-15 6-15-7-10-13Z" fill="#eee0bd" stroke="#483338" stroke-width="2"/>
+<path d="m43 62 11 4 8-2 9 2 11-5-7 12-13 6-13-7Z" fill="#48272b"/>
+<path d="m48 64 2 7m5-5 3 9m5-9v11m6-11-1 9m7-11-2 7" stroke="#dcbb91" stroke-width="2"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="cert-grid">
         <div class="cert-card cert-link reveal"
@@ -2562,7 +3637,27 @@
     <section id="leadership">
       <div class="reveal">
         <p class="section-label" data-en="Impact" data-fr="Impact">Impact</p>
-        <h2 class="section-title" data-en="VOLUNTEERING" data-fr="Volontariat">Volunteering</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-leadership" data-en="VOLUNTEERING" data-fr="Volontariat">Volunteering</button>
+          <span class="section-titan-reveal" id="titan-leadership" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-leadership-title">
+              <title id="titan-leadership-title" data-en="Beast Titan" data-fr="Titan Bestial">Beast Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="m15 70 3-20 8-9-1-16 13-13L58 5l20 3 15 11 3 17 13 14 4 21-10 12-86-1Z" fill="#684a3f" stroke="#3a2929" stroke-width="2"/>
+<path d="m27 31-11-8 1 13 12 9m64-13 13-9-2 14-10 8" fill="#a17058"/>
+<path d="M38 29 51 18h22l14 13-3 20-10 19-13 8-14-8-9-17Z" fill="#b08769"/>
+<path d="m36 34 18 1 7 7-8 4-13-6m47-6-17 1-8 7 8 4 13-5" fill="#4e302d"/>
+<path d="m45 40 8 3m17 0 8-3" stroke="#eacd98" stroke-width="2"/>
+<path d="M43 54q18-17 36 0l-5 13-12 8-13-9Z" fill="#c19976"/>
+<path d="m54 52 8-4 8 4-5 6h-7Zm-3 11q11 7 22-1" fill="#583830"/>
+<path d="m20 60 9 7m-4-16 9 9m61-9-8 10m16-2-9 9m-52 4 5 8m29-7-5 8" stroke="#93715b" stroke-width="2"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="org-card reveal">
         <h3 class="org-role">IT VOLUNTEER</h3>
@@ -2584,11 +3679,71 @@
           Enactus, fostering social entrepreneurship and team coordination. Managed project timelines, mentored team
           members, and represented the organization in regional competitions.</p>
       </div>
+      <details class="hidden-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Erwin’s field map" data-fr="La carte d’Erwin">Erwin’s field map</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <figure class="keepsake-reveal">
+          <div class="erwin-map-panel">
+            <div class="erwin-local-map"><svg viewBox="0 0 170 88" role="img"><title data-en="Route through the three Walls" data-fr="Itinéraire à travers les trois Murs">Route through the three Walls</title><rect width="170" height="88" rx="4" fill="#d9bf93"/><g fill="none" stroke="#756049"><circle cx="68" cy="45" r="32"/><circle cx="68" cy="45" r="23"/><circle cx="68" cy="45" r="12"/></g><path d="m68 45 19 8 17-19 15 3 23-17" fill="none" stroke="#853a34" stroke-width="2" stroke-dasharray="4 3"/><path d="m139 17 7 7m0-7-7 7" stroke="#853a34" stroke-width="1.7"/><g fill="#5e4633" font-family="Georgia" font-size="8"><text x="24" y="11">Maria</text><text x="103" y="65">Rose</text><text x="57" y="46">Sina</text></g></svg></div>
+            <button class="erwin-map-marker" type="button" aria-controls="erwin-world-map" aria-expanded="false">
+              <span class="keepsake-label" data-en="Inspect the mark beyond Wall Maria" data-fr="Examiner le repère au-delà du mur Maria">Inspect the mark beyond Wall Maria</span>
+            </button>
+            <svg id="erwin-world-map" class="erwin-world-map" viewBox="0 0 180 104" role="img" hidden style="display:none">
+              <title data-en="Coastline beyond the Walls" data-fr="Littoral au-delà des Murs">Coastline beyond the Walls</title>
+              <rect width="180" height="104" fill="#b7c4b3" rx="4"/>
+              <path d="M0 0h119l-10 10 4 8-16 7 1 11-14 8 7 11-16 9 3 13-23 12-8 15H0Z" fill="#d7ba8d" stroke="#816950"/>
+              <path d="m139 79 8-10 11 2 3 9-8 8-15-2Z" fill="#ceac7c"/>
+              <g fill="none" stroke="#796449"><circle cx="37" cy="39" r="14"/><circle cx="37" cy="39" r="10"/><circle cx="37" cy="39" r="6"/></g>
+              <path d="m37 39 26 10 22 4 32-3 35 28" fill="none" stroke="#8e4640" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <path d="M151 73v10m-5-5h10" stroke="#8e4640"/>
+            </svg>
+          </div>
+        </figure>
+      </details>
+      <details class="hidden-keepsake character-keepsake historia-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Historia’s crown" data-fr="La couronne d’Historia">Historia’s crown</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 11H5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 15h14" stroke="currentColor" stroke-width="1.3"/></svg>
+        </summary>
+        <div class="keepsake-reveal historia-reveal">
+          <button class="historia-turn" type="button" aria-pressed="false">
+            <span class="keepsake-label" data-en="Turn over the crown" data-fr="Retourner la couronne">Turn over the crown</span>
+            <svg viewBox="0 0 90 54" aria-hidden="true">
+              <path d="M8 14 25 24 45 5 65 24 82 14l-8 31H16Z" fill="#bf9856" stroke="#79582e" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M16 42h58m-51-8h44" stroke="#eed097" stroke-width="2"/>
+              <path d="m45 19 6 7-6 7-6-7Z" fill="#933f4b"/>
+            </svg>
+            <span class="historia-stamp" aria-live="polite">Historia</span>
+          </button>
+        </div>
+      </details>
     </section>
     <section id="languages">
       <div class="reveal">
         <p class="section-label" data-en="Communication" data-fr="Communication">Communication</p>
-        <h2 class="section-title" data-en="LANGUAGES" data-fr="LANGUES">LANGUAGES</h2>
+        <h2 class="section-title">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-languages" data-en="LANGUAGES" data-fr="LANGUES">LANGUAGES</button>
+          <span class="section-titan-reveal" id="titan-languages" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-languages-title">
+              <title id="titan-languages-title" data-en="Cart Titan" data-fr="Titan Charrette">Cart Titan</title>
+              <g class="section-titan-crack">
+  <path d="m4 45 15-17 11 4L41 15l16 5 15-13 14 14 15-3 16 17 7 14-9 13 3 12-17 9-13-3-14 8-13-5-18 5-15-4-15 3 2-17-9-9Z" fill="#171319" stroke="#805455" stroke-width="1.6"/>
+  <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
+</g>
+              <g class="section-titan-face">
+<path d="M12 55 19 39 37 28 62 26 82 28 107 47 108 61 94 71 67 74 33 70Z" fill="#885245" stroke="#482d2d" stroke-width="2"/>
+<path d="m45 31 3-13 17-6 18 6 9 11-5 15-19 4-20-7Z" fill="#a97c64"/>
+<path d="m47 25 16-4 10 6 15-1-3 8-12 2-13-3-10 1Z" fill="#392a2d"/>
+<path d="m53 28 8 1m16 2 8-2" stroke="#ebd3a7" stroke-width="2"/>
+<path d="M18 54q25 3 41 0l32-10 13 5-5 13-22 8-41 2-18-7Z" fill="#512e32"/>
+<path d="m22 57 37 1 29-10 12 2-5 5-31 10-33 2-10-4z" fill="#dbbf99"/>
+<path d="m34 58 3 8m6-8 3 8m8-8 3 7m7-9 3 7m7-10 3 7m8-11 2 7m8-9 1 5" stroke="#78544a" stroke-width="1.1"/>
+<path d="m18 45 14-9 12-3m-21 17 20-5m52-1 9 7" fill="none" stroke="#c28e73" stroke-width="2"/></g>
+            </svg>
+          </span>
+        </h2>
       </div>
       <div class="lang-grid">
         <div class="lang-card reveal">
@@ -2616,25 +3771,52 @@
           <p class="lang-level" data-en="Professional" data-fr="Professionnel">Professional</p>
         </div>
       </div>
+      <details class="hidden-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Armin’s seashell" data-fr="Le coquillage d’Armin">Armin’s seashell</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20Q3 17 3 11C3 3 21 3 21 11q0 6-7 9Zm2-1V7m0 12L7 8m5 11 5-11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <figure class="keepsake-reveal"><svg viewBox="0 0 170 58" aria-hidden="true"><rect width="170" height="58" rx="3" fill="#d9c8a5"/><path d="M0 30h170v28H0Z" fill="#667f86"/><path d="M8 35q12-4 25 0t25 0m17 7q14-5 29 0t30 0m-115 7q22-5 42 0" fill="none" stroke="#adc0b8"/><circle cx="119" cy="20" r="7" fill="#eedbb2"/></svg><figcaption data-en="Beyond the walls." data-fr="Au-delà des murs.">Beyond the walls.</figcaption></figure>
+      </details>
     </section>
     <section id="contact">
       <div class="reveal">
         <p class="section-label" data-en="Get In Touch" data-fr="Me Contacter">Get In Touch</p>
-        <h2 class="section-title" style="margin-bottom: 16px;" data-en="CONTACT" data-fr="CONTACT">CONTACT</h2>
+        <h2 class="section-title" style="margin-bottom: 16px;">
+          <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-contact" data-en="CONTACT" data-fr="CONTACT">CONTACT</button>
+          <span class="section-titan-reveal" id="titan-contact" hidden>
+            <svg viewBox="0 0 128 94" role="img" aria-labelledby="titan-contact-title">
+              <title id="titan-contact-title" data-en="Colossal Titan" data-fr="Titan Colossal">Colossal Titan</title>
+              <g class="section-titan-face"><g transform="translate(0 0) scale(2)">
+            <path d="m0 18 9-5 6 3 8-8 8 3 9-6 8 8 10-2 5 8-7 6 3 9-9 5-8-2-10 5-9-3-12 2-3-9Z" fill="#191215" stroke="#896064"/>
+            <path d="M15 33l8-5h15l8 5 6 5-12 1-9 3-10-3-11 1Z" fill="#7e3031"/>
+            <path d="M19 17c0-8 4-13 11-14 7-1 13 3 14 12l-1 10-4 7-8 5-8-4-4-8Z" fill="#a84542" stroke="#4b2026" stroke-width="1"/>
+            <path d="M21 15q1-10 9-11 9-1 12 10l-7-4-4 4-4-4Z" fill="#d68d76"/>
+            <path d="M22 10l4 1 2 5m-3-9 4 3 2 3m2-8 2 4 3 3m1-4 2 4m-20 9 3 5 1 5m-2-10 3 5m15-7-2 7-2 5m2-10-3 5" fill="none" stroke="#e48373" stroke-width=".8" stroke-linecap="round"/>
+            <path d="m21 17 6-1 4 2-3 3-5-1zm12 1 4-2 5 1-2 3-5 1Z" fill="#291c24"/>
+            <path d="m24 18 4 1m8 0 4-1" stroke="#ffe0ad" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="m32 16-3 8 3 2 3-2Z" fill="#dc9d83"/>
+            <path d="M23 26q8 3 17-1l-2 7q-6 5-13 0Z" fill="#e5c5a5" stroke="#46222a" stroke-width="1"/>
+            <path d="M24 29q8 2 15-1m-13-1 1 5m2-4 1 6m2-6v6m3-7-1 6m4-7-1 5" fill="none" stroke="#7d4a47" stroke-width=".6"/>
+            <path d="m19 18-2 3 3 5m24-8 2 3-3 5m-16 8-2 5m11-5 2 5" fill="none" stroke="#c5685b" stroke-width="1"/>
+          </g></g>
+            </svg>
+          </span>
+        </h2>
         <p style="color: var(--gray-light); margin-bottom: 40px; font-size: 1.1rem; max-width: 600px;" 
            data-en="Looking for a Solutions Engineer or Integration Specialist to bridge tech and business?" 
            data-fr="À la recherche d'un Ingénieur de Solutions ou d'un Spécialiste en Intégration pour faire le pont entre la technique et les affaires ?">Looking for a Solutions Engineer or Integration Specialist to bridge tech and business?</p>
       </div>
       <div class="contact-grid">
         <div class="reveal">
-          <div class="contact-info-item"><svg viewBox="0 0 24 24">
+          <a class="contact-info-item" href="mailto:mohamedbalali02@gmail.com"><svg viewBox="0 0 24 24">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
               <polyline points="22,6 12,13 2,6" />
-            </svg><span class="contact-info-text">mohamedbalali02@gmail.com</span></div>
-          <div class="contact-info-item"><svg viewBox="0 0 24 24">
+            </svg><span class="contact-info-text">mohamedbalali02@gmail.com</span></a>
+          <a class="contact-info-item" href="tel:+212618866203"><svg viewBox="0 0 24 24">
               <path
                 d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg><span class="contact-info-text">+212 618 866 203</span></div>
+            </svg><span class="contact-info-text">+212 618 866 203</span></a>
           <a href="https://www.linkedin.com/in/mohamed-mondir-balali-315859266/" target="_blank" rel="noopener"
             class="contact-info-item"><svg viewBox="0 0 24 24">
               <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
@@ -2646,9 +3828,149 @@
       </div>
     </section>
     <footer class="footer">
+      <svg class="rumbling-fracture" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M0 59l53-5 38 8 42-18 34 3 28-16 31 10 43-15 26 9 41-12 26 4 38-14"/>
+      </svg>
+      <svg class="footer-paths" viewBox="0 0 780 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="paths-halo">
+            <stop stop-color="#b1c8ff" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#708dd4" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="390" cy="112" rx="205" ry="63" fill="url(#paths-halo)"/>
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="3" d="M390 156l-2-50 3-28-2-34 2-38m-2 88-27-22-41-20-52-13-52-25m173 73 28-24 46-15 42-10 55-26m-173 97-43-12-64-5-42 8-66-16m217 23 44-11 54-2 49 12 72-21"/>
+          <path stroke-width="1.45" d="M362 72l-12-28-29-24-41-13m41 45-9-22-22-17m-21 26-55 1-43-19-56 3m102-10-29-10m-14 80-38-15-50 9m196 14-30-16-36-6-32 8m207 28-29 25-41 13m69-38 33 25 45 12m-50-79 13-28 42-24m-9 34 24-28 28-11m-11 29 42 4 46-19 42 2m-67 60 35-23 50 7m-138 26 27-21 36-5M389 44l-17-22-22-13m41 20 19-13 17-9"/>
+          <path stroke-width=".85" opacity=".65" d="M115 24 73 14 34 23m104 47-37-20-33 1m203-11-21-25-27-8m86 51-39 4-37-6m113 43-27 15-37 2m155-19 30 22 39 6m45-27 35 20 41 1m22-81 44 9 40-8m-87 31 48-19 38 9m-135-16 22-19 31-1M391 6l-3-6"/>
+        </g>
+        <g fill="#fff">
+          <circle cx="390" cy="101" r="3.5"/><circle cx="269" cy="39" r="2"/><circle cx="506" cy="38" r="2"/>
+          <circle cx="173" cy="84" r="1.6"/><circle cx="609" cy="85" r="1.6"/><circle cx="391" cy="6" r="1.5"/>
+        </g>
+      </svg>
+      <div class="footer-easter-eggs">
+        <button class="footer-logo" type="button" aria-label="Paths" aria-pressed="false"><img src="icon3.png" alt=""></button>
+
+        <button class="sea-spyglass" type="button" aria-haspopup="dialog">
+          <span class="keepsake-label" data-en="Look through the spyglass" data-fr="Regarder dans la longue-vue">Look through the spyglass</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 17 3 3L20 8l-4-5ZM7 14l3 4m3-9 4 5m-9 7-5-6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="aot-button rumbling-footprint" type="button" aria-label="The Rumbling">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <defs><g id="cracked-footprint">
+            <path d="m6 21 2-4-1-4 2-3 3-2 4 1 2 2-1 4-3 2-1 4-4 2Z" fill="#4a171c" stroke="currentColor" stroke-width="1.1"/>
+            <path d="m9 7-3-2 1-3 3-1 2 3-1 3Zm4-1 1-4 2 1 1 3-2 1Zm5 2 1-3 2 2-1 2Z" fill="currentColor"/>
+            <path d="m12 9-1 4 3 2-3 2-2 4m2-8-3-1m6 3 2-3m-2 5 3 2 4-1m-3-7 3 1 2-1M7 16l-3 1-2-2" fill="none" stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"/>
+            </g></defs>
+            <use href="#cracked-footprint"/>
+          </svg>
+        </button>
+      </div>
       <p>Mohamed Mondir BALALI &mdash; 2026</p>
+      <details class="hidden-keepsake scarf-keepsake">
+        <summary>
+          <span class="keepsake-label" data-en="Mikasa’s scarf" data-fr="L’écharpe de Mikasa">Mikasa’s scarf</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 5q4-3 9 0l2 4-4 2 2 10-5 1-2-9-4 6-3-2 5-8Z" fill="#a42b39" stroke="#d86a67" stroke-width="1.1"/>
+            <path d="M7 6q4 3 9 0M5 9q5 4 12 0m-6 11 1 2m2-3 1 2" fill="none" stroke="#f28376" stroke-width=".85"/>
+          </svg>
+        </summary>
+        <figure class="keepsake-reveal">
+          <svg viewBox="0 0 164 120" role="img">
+            <title data-en="Mikasa’s red scarf" data-fr="L’écharpe rouge de Mikasa">Mikasa’s red scarf</title>
+            <defs>
+              <linearGradient id="mikasa-wool" x1="0%" y1="0%" x2="78%" y2="100%">
+                <stop stop-color="#d05250"/>
+                <stop offset=".5" stop-color="#ad2934"/>
+                <stop offset="1" stop-color="#6f1726"/>
+              </linearGradient>
+              <pattern id="mikasa-knit" width="5" height="4" patternUnits="userSpaceOnUse">
+                <path d="m0 0 2.5 2L5 0M0 3l2.5 2L5 3" fill="none" stroke="#f58a76" stroke-opacity=".23" stroke-width=".7"/>
+              </pattern>
+            </defs>
+            <path d="M67 48Q54 63 44 80L30 103l-13-9 16-27 19-28Z" fill="#8c202d" stroke="#501522" stroke-width="2"/>
+            <path d="M79 39q19 10 26 26l14 34-23 8-9-26Q81 67 65 56Z" fill="url(#mikasa-wool)" stroke="#521624" stroke-width="2"/>
+            <path d="M79 39q19 10 26 26l14 34-23 8-9-26Q81 67 65 56Z" fill="url(#mikasa-knit)"/>
+            <path d="M48 16q13-13 37-9 28 3 33 17l-2 11q-3 12-30 15-30 3-45-11-7-10 7-23Z" fill="url(#mikasa-wool)" stroke="#541522" stroke-width="2"/>
+            <path d="M48 16q13-13 37-9 28 3 33 17l-2 11q-3 12-30 15-30 3-45-11-7-10 7-23Z" fill="url(#mikasa-knit)"/>
+            <path d="M53 19q21-12 46-3 7 3 7 7-3 6-21 8-26 2-32-7Z" fill="#511522" stroke="#de6761" stroke-width="1.7"/>
+            <path d="M43 30q16 13 44 9 19-2 29-10M48 37q19 11 45 6m-32 9Q47 66 38 84l-9 13m54-41q14 11 23 37m-19-35q12 9 22 34" fill="none" stroke="#e46760" stroke-width="1.3" stroke-linecap="round" opacity=".77"/>
+            <path d="m19 97-4 8m8-6-4 8m8-6-3 8m7-6-3 8m70-5 3 9m2-11 3 9m2-11 3 9m2-11 3 9m2-11 3 7" fill="none" stroke="#c74749" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </figure>
+      </details>
     </footer>
   </main>
+  <div class="long-march" aria-hidden="true">
+    <svg viewBox="0 0 1000 170" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="march-steam" x2="0" y2="1">
+          <stop stop-color="#a2958c" stop-opacity="0"/>
+          <stop offset=".72" stop-color="#a2958c" stop-opacity=".25"/>
+          <stop offset="1" stop-color="#b29d91" stop-opacity=".58"/>
+        </linearGradient>
+        <g id="march-colossal">
+          <path d="M0 150 6 117l15-13 27-10 3-12 35-1 3 13 27 10 15 13 7 33Z" fill="#542629" stroke="#26181c" stroke-width="2"/>
+          <path d="M38 43q-1-31 29-34 29 1 33 28l-1 27-12 20-18 10-20-10-11-20Z" fill="#914541" stroke="#3a2225" stroke-width="2"/>
+          <path d="M43 35q4-21 24-23 23 1 29 22l-13-6-14 4-13-4Z" fill="#b37361"/>
+          <path d="m43 53 14-8 11 7-9 9-12-3m49-5-13-8-11 7 8 9 13-4" fill="#341f25"/>
+          <path d="m49 54 11 1m18 0 11-1" stroke="#e8ba93" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="m69 49-6 16 6 4 7-5Z" fill="#be806b"/>
+          <path d="M49 69q20 6 39 0l-4 10-15 7-15-7Z" fill="#c5a282" stroke="#4b292b" stroke-width="1.5"/>
+          <path d="M52 74q17 6 33 0m-27-2 2 9m5-8 1 10m7-10-1 10m7-11-2 9" stroke="#744543" fill="none"/>
+          <path d="m45 35 3 9m8-14 2 12m28-12-3 12m11-7-2 9M46 60l4 9m44-9-5 9m-34 17-10 19-18 20m57-39 10 19 18 20m-58-24 13 24 15-24m-59 17 37 16m56-16-36 16" fill="none" stroke="#ad5f50" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <g class="march-titans">
+        <g class="march-column"><use href="#march-colossal" transform="translate(-90 45) scale(.72)" opacity=".52"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(54 22) scale(.88)" opacity=".88"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(196 40) scale(.74)" opacity=".55"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(310 7) scale(.98)"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(460 35) scale(.78)" opacity=".65"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(580 14) scale(.92)" opacity=".89"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(721 40) scale(.74)" opacity=".61"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(840 17) scale(.91)" opacity=".85"/></g>
+        <g class="march-column"><use href="#march-colossal" transform="translate(972 41) scale(.78)" opacity=".56"/></g>
+      </g>
+      <rect x="0" y="48" width="1000" height="104" fill="url(#march-steam)"/>
+      <path d="M0 170v-37h60v-5h45v5h90v-5h45v5h90v-5h45v5h90v-5h45v5h90v-5h45v5h90v-5h45v5h90v-5h45v5h95v37Z" fill="#181418" stroke="#756060" stroke-width="1.3"/>
+      <path d="M0 145h1000m0 12H0m50-12v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12m100-12v12" stroke="#6e5656" opacity=".44"/>
+    </svg>
+  </div>
+  <canvas class="scout-flare" aria-hidden="true"></canvas>
+  <p class="scout-transmission" role="status" hidden></p>
+  <svg class="walls-at-dusk" viewBox="0 0 1000 350" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dusk-sky" x2="0" y2="1">
+        <stop stop-color="#17121b" stop-opacity="0"/>
+        <stop offset="1" stop-color="#391d25" stop-opacity=".85"/>
+      </linearGradient>
+    </defs>
+    <rect y="90" width="1000" height="260" fill="url(#dusk-sky)"/>
+    <path d="M674 288v-36l12-30 14-17 15-1 17 17 8 27 18 23v17z" fill="#20131b"/>
+    <path d="M697 238h5m14 0h5" stroke="#bb6e58" stroke-width="2" stroke-linecap="round"/>
+    <path d="M0 350v-86h62v-10h52v10h58v-9h55v9h58v-10h56v10h58v-9h55v9h58v-10h55v10h58v-9h55v9h58v-10h55v10h58v-9h55v9h39v86z" fill="#160f15"/>
+    <path d="M0 283h1000m0 18H0" stroke="#6a4448" opacity=".32"/>
+  </svg>
+  <dialog class="sea-window" aria-labelledby="sea-caption">
+    <div class="sea-panorama">
+      <div class="sea-jamb sea-jamb-left" aria-hidden="true"></div>
+      <div class="sea-jamb sea-jamb-right" aria-hidden="true"></div>
+      <p class="sea-caption" id="sea-caption">
+        <span class="sea-freedom" lang="ja" tabindex="0" aria-describedby="sea-freedom-reading">自由だ</span>
+        <span class="sea-freedom-reading" id="sea-freedom-reading" role="tooltip"><span lang="ja">じゆうだ</span> · <span lang="en">I am free</span></span>
+      </p>
+      <form class="sea-close" method="dialog"><button class="btn btn-outline" autofocus data-en="Close" data-fr="Fermer">Close</button></form>
+    </div>
+  </dialog>
+  <dialog class="hange-dialog" aria-labelledby="hange-title">
+    <h2 id="hange-title" data-en="Hange’s field notes" data-fr="Carnet de terrain de Hange">Hange’s field notes</h2>
+    <p class="field-note" data-en="Subject follows the blade with both eyes. Transformation begins under observation. No evidence that he ate Sasha’s potato. Yet." data-fr="Le sujet suit la lame des deux yeux. La transformation commence sous observation. Aucune preuve qu’il ait mangé la pomme de terre de Sasha. Pour l’instant.">Subject follows the blade with both eyes. Transformation begins under observation. No evidence that he ate Sasha’s potato. Yet.</p>
+    <form method="dialog"><button class="btn btn-outline" data-en="Close" data-fr="Fermer">Close</button></form>
+  </dialog>
   <div class="fs-modal-overlay" id="fsModal" onclick="closeFsModal(event)">
     <div class="fs-modal-box" onclick="event.stopPropagation()">
       <div class="fs-modal-header">
@@ -2662,284 +3984,816 @@
     (function () {
       'use strict';
       var hero = document.getElementById('home');
-      var portraitMotion = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+      var desktopEffects = document.documentElement.classList.contains('desktop-effects');
+      var titanUnlocked = false;
       var portrait = hero.querySelector('.hero-sculpture img');
-      var eyeCanvas = hero.querySelector('.hero-sculpture canvas');
-      var eyeContext = eyeCanvas.getContext('2d');
-      var eyes = [];
-      var pointer = null;
-      var eyeFrame = 0;
-      var eyeIdleTimer;
-      var cursorMoving = false;
-
-      var titanCanvas = hero.querySelector('.titan-layer');
-      var titanContext = titanCanvas.getContext('2d');
-      var titan = new Image();
-      var titanVisible = false;
-      function portraitPlacement() {
-        var bounds = portrait.getBoundingClientRect();
-        var scale = Math.min(1, bounds.width / portrait.naturalWidth, bounds.height / portrait.naturalHeight);
-        var inset = getComputedStyle(portrait).objectPosition === '100% 100%' ? 1 : .5;
-        return {
-          scale: scale,
-          left: bounds.right - portrait.naturalWidth * scale,
-          top: bounds.top + (bounds.height - portrait.naturalHeight * scale) * inset
-        };
+      // Match the mask to the actual image area, including object-fit letterboxing.
+      function sizePortraitMask() {
+        if (!portrait.naturalWidth) return;
+        var scale = Math.min(1, portrait.clientWidth / portrait.naturalWidth,
+          portrait.clientHeight / portrait.naturalHeight);
+        hero.style.setProperty('--portrait-mask-width', (portrait.naturalWidth * scale) + 'px');
+        hero.style.setProperty('--portrait-mask-height', (portrait.naturalHeight * scale) + 'px');
       }
 
-      function isOnPortrait(x, y) {
-        var onHead = Math.hypot((x - 1260) / 260, (y - 397) / 335) <= 1;
-        // The visible torso widens from the neck toward the bottom of the portrait.
-        var shoulderProgress = Math.max(0, (y - 650) / 291);
-        var leftShoulder = 1120 - 380 * shoulderProgress;
-        var rightShoulder = 1450 + 400 * shoulderProgress;
-        return onHead || (y >= 650 && y <= 941 && x >= leftShoulder && x <= Math.min(1672, rightShoulder));
-      }
+      if (portrait.complete) sizePortraitMask();
+      else portrait.addEventListener('load', sizePortraitMask, { once: true });
+      new ResizeObserver(sizePortraitMask).observe(portrait);
+      var showDuskWall = desktopEffects ? initializeTitanEffects() : null;
+      function initializeTitanEffects() {
+        function unlockTitanEffects() {
+          if (titanUnlocked) return;
+          titanUnlocked = true;
+          document.documentElement.classList.add('titan-unlocked');
+          var emblem = hero.querySelector('.scout-emblem img');
+          emblem.src = emblem.dataset.src;
+          document.querySelectorAll('.sidebar-logo, .titan-heading-trigger').forEach(function (control) {
+            control.disabled = false;
+          });
+          scheduleHorse();
+          watchProjectPaths();
+        }
+        var portraitMotion = matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+        var eyeCanvas = hero.querySelector('.hero-sculpture canvas');
+        var eyeContext = eyeCanvas.getContext('2d');
+        var eyes = [];
+        var pointer = null;
+        var eyeFrame = 0;
+        var eyeIdleTimer;
+        var cursorMoving = false;
 
-      function drawTitanTransformation() {
-        // These positions are in the portrait, so the effect stays in place
-        // as the cursor moves the reveal fragment around it.
-        var context = titanContext;
-        context.save();
-
-        var aura = context.createRadialGradient(1250, 408, 70, 1250, 408, 410);
-        aura.addColorStop(0, 'transparent');
-        aura.addColorStop(.53, 'rgba(255, 180, 48, .07)');
-        aura.addColorStop(1, 'transparent');
-        context.fillStyle = aura;
-        context.fillRect(840, 0, 820, 818);
-
-        context.beginPath();
-        context.moveTo(1100, 50);
-        context.lineTo(1075, 146);
-        context.lineTo(1096, 139);
-        context.lineTo(1035, 223);
-        context.lineTo(1056, 245);
-        context.lineTo(1004, 328);
-        context.lineTo(1018, 388);
-        context.lineTo(978, 465);
-        context.moveTo(1035, 223);
-        context.lineTo(996, 214);
-        context.lineTo(962, 257);
-        context.moveTo(1527, 91);
-        context.lineTo(1550, 175);
-        context.lineTo(1527, 166);
-        context.lineTo(1582, 257);
-        context.lineTo(1550, 305);
-        context.lineTo(1590, 361);
-        context.lineTo(1562, 443);
-        context.lineTo(1600, 526);
-        context.moveTo(1582, 257);
-        context.lineTo(1614, 249);
-        context.lineTo(1642, 299);
-        context.moveTo(1100, 541);
-        context.lineTo(1062, 628);
-        context.lineTo(1082, 621);
-        context.lineTo(1027, 690);
-        context.lineTo(1009, 755);
-        context.lineTo(958, 817);
-
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
-        context.shadowColor = '#ffac23';
-        context.shadowBlur = 17;
-        context.strokeStyle = 'rgba(255, 167, 23, .52)';
-        context.lineWidth = 5;
-        context.stroke();
-        context.shadowBlur = 0;
-        context.strokeStyle = 'rgba(255, 240, 155, .9)';
-        context.lineWidth = 1.7;
-        context.stroke();
-
-        [[1030, 754, 123], [1205, 864, 170], [1510, 752, 140]].forEach(function (plume) {
-          var steam = context.createRadialGradient(plume[0], plume[1], 0, plume[0], plume[1], plume[2]);
-          steam.addColorStop(0, 'rgba(236, 226, 202, .13)');
-          steam.addColorStop(.5, 'rgba(213, 198, 173, .05)');
-          steam.addColorStop(1, 'transparent');
-          context.fillStyle = steam;
-          context.fillRect(plume[0] - plume[2], plume[1] - plume[2], plume[2] * 2, plume[2] * 2);
-        });
-
-        context.restore();
-      }
-
-      function revealTitan(x, y) {
-        if (!titanContext || !titan.naturalWidth) return false;
-        if (!isOnPortrait(x, y)) {
-          titanCanvas.classList.remove('is-revealed');
-          titanVisible = false;
-          return false;
+        var titanCanvas = hero.querySelector('.titan-layer');
+        var titanContext = titanCanvas.getContext('2d');
+        var titan = new Image();
+        var titanVisible = false;
+        function portraitPlacement() {
+          var bounds = portrait.getBoundingClientRect();
+          var scale = Math.min(1, bounds.width / portrait.naturalWidth, bounds.height / portrait.naturalHeight);
+          var inset = getComputedStyle(portrait).objectPosition === '100% 100%' ? 1 : .5;
+          return {
+            scale: scale,
+            left: bounds.right - portrait.naturalWidth * scale,
+            top: bounds.top + (bounds.height - portrait.naturalHeight * scale) * inset
+          };
         }
 
-        titanContext.clearRect(0, 0, titanCanvas.width, titanCanvas.height);
-        var width = titanCanvas.width;
-        var height = titanCanvas.height;
-        titanContext.drawImage(portrait, 0, 0, width, height);
-        // Keep the fragment medium-sized as it moves from the face to the torso.
-        var centerX = Math.max(850, Math.min(1565, x));
-        var centerY = Math.max(250, Math.min(900, y));
-        titanContext.save();
-        titanContext.translate(centerX, centerY);
-        titanContext.beginPath();
-        titanContext.moveTo(-135, -95);
-        titanContext.lineTo(-75, -157);
-        titanContext.lineTo(37, -140);
-        titanContext.lineTo(111, -161);
-        titanContext.lineTo(161, -53);
-        titanContext.lineTo(114, 27);
-        titanContext.lineTo(139, 86);
-        titanContext.lineTo(52, 160);
-        titanContext.lineTo(-25, 126);
-        titanContext.lineTo(-112, 153);
-        titanContext.lineTo(-155, 44);
-        titanContext.lineTo(-106, -14);
-        titanContext.closePath();
-        titanContext.clip();
-        titanContext.translate(-centerX, -centerY);
-        titanContext.drawImage(titan, 0, 0, width, height);
-        titanContext.restore();
-        drawTitanTransformation();
-        titanCanvas.classList.add('is-revealed');
-        titanVisible = true;
-        return true;
-      }
+        function isOnPortrait(x, y) {
+          var onHead = Math.hypot((x - 1260) / 260, (y - 397) / 335) <= 1;
+          // The visible torso widens from the neck toward the bottom of the portrait.
+          var shoulderProgress = Math.max(0, (y - 650) / 291);
+          var leftShoulder = 1120 - 380 * shoulderProgress;
+          var rightShoulder = 1450 + 400 * shoulderProgress;
+          return onHead || (y >= 650 && y <= 941 && x >= leftShoulder && x <= Math.min(1672, rightShoulder));
+        }
 
-      if (portraitMotion.matches) titan.src = 'hero-titan.webp';
+        function drawTitanTransformation() {
+          // These positions are in the portrait, so the effect stays in place
+          // as the cursor moves the reveal fragment around it.
+          var context = titanContext;
+          context.save();
 
-      function prepareEyes() {
-        // The iris centers are measured in the original 1672 × 941 portrait.
-        if (eyes.length || !eyeContext || !irisContext || portrait.naturalWidth !== 1672 || portrait.naturalHeight !== 941) return;
-        eyeCanvas.width = portrait.naturalWidth;
-        eyeCanvas.height = portrait.naturalHeight;
-        eyeContext.drawImage(portrait, 0, 0);
-        eyes = [[1140, 373], [1309, 361]];
-      }
+          var aura = context.createRadialGradient(1250, 408, 70, 1250, 408, 410);
+          aura.addColorStop(0, 'transparent');
+          aura.addColorStop(.53, 'rgba(255, 180, 48, .07)');
+          aura.addColorStop(1, 'transparent');
+          context.fillStyle = aura;
+          context.fillRect(840, 0, 820, 818);
 
-      var irisPatch = document.createElement('canvas');
-      irisPatch.width = 70;
-      irisPatch.height = 40;
-      var irisContext = irisPatch.getContext('2d');
+          context.beginPath();
+          context.moveTo(1100, 50);
+          context.lineTo(1075, 146);
+          context.lineTo(1096, 139);
+          context.lineTo(1035, 223);
+          context.lineTo(1056, 245);
+          context.lineTo(1004, 328);
+          context.lineTo(1018, 388);
+          context.lineTo(978, 465);
+          context.moveTo(1035, 223);
+          context.lineTo(996, 214);
+          context.lineTo(962, 257);
+          context.moveTo(1527, 91);
+          context.lineTo(1550, 175);
+          context.lineTo(1527, 166);
+          context.lineTo(1582, 257);
+          context.lineTo(1550, 305);
+          context.lineTo(1590, 361);
+          context.lineTo(1562, 443);
+          context.lineTo(1600, 526);
+          context.moveTo(1582, 257);
+          context.lineTo(1614, 249);
+          context.lineTo(1642, 299);
+          context.moveTo(1100, 541);
+          context.lineTo(1062, 628);
+          context.lineTo(1082, 621);
+          context.lineTo(1027, 690);
+          context.lineTo(1009, 755);
+          context.lineTo(958, 817);
 
-      function drawEyes() {
-        eyeFrame = 0;
-        if (!pointer || !portraitMotion.matches || !eyes.length) return;
-        if (titanVisible) return;
-        var placement = portraitPlacement();
-        var scale = placement.scale;
-        var left = placement.left;
-        var top = placement.top;
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+          context.shadowColor = '#ffac23';
+          context.shadowBlur = 17;
+          context.strokeStyle = 'rgba(255, 167, 23, .52)';
+          context.lineWidth = 5;
+          context.stroke();
+          context.shadowBlur = 0;
+          context.strokeStyle = 'rgba(255, 240, 155, .9)';
+          context.lineWidth = 1.7;
+          context.stroke();
 
-        // A shared gaze vector keeps both eyes moving in parallel.
-        var dx = pointer.x - (left + (eyes[0][0] + eyes[1][0]) / 2 * scale);
-        var dy = pointer.y - (top + (eyes[0][1] + eyes[1][1]) / 2 * scale);
-        var distance = Math.max(120, Math.hypot(dx, dy));
-        var shiftX = 5 * dx / distance;
-        var shiftY = 2.5 * dy / distance;
-        var themeRed = getComputedStyle(hero).getPropertyValue('--red').trim();
+          [[1030, 754, 123], [1205, 864, 170], [1510, 752, 140]].forEach(function (plume) {
+            var steam = context.createRadialGradient(plume[0], plume[1], 0, plume[0], plume[1], plume[2]);
+            steam.addColorStop(0, 'rgba(236, 226, 202, .13)');
+            steam.addColorStop(.5, 'rgba(213, 198, 173, .05)');
+            steam.addColorStop(1, 'transparent');
+            context.fillStyle = steam;
+            context.fillRect(plume[0] - plume[2], plume[1] - plume[2], plume[2] * 2, plume[2] * 2);
+          });
 
-        eyes.forEach(function (eye) {
-          var width = irisPatch.width;
-          var height = irisPatch.height;
-          var patchLeft = eye[0] - width / 2;
-          var patchTop = eye[1] - height / 2;
+          context.restore();
+        }
 
-          // Replace the eye region with one continuous warp of the photograph.
-          // The center moves as one piece, while the warp tapers toward the eyelids.
-          irisContext.clearRect(0, 0, width, height);
-          irisContext.drawImage(portrait, patchLeft, patchTop, width, height, 0, 0, width, height);
-          for (var y = 0; y < height; y++) {
-            for (var x = 0; x < width; x++) {
-              var radius = Math.hypot((x + .5 - width / 2) / 32, (y + .5 - height / 2) / 17);
-              if (radius >= 1) continue;
-              var taper = Math.min(1, (1 - radius) / .5);
-              var weight = taper * taper * (3 - 2 * taper);
-              irisContext.clearRect(x, y, 1, 1);
-              irisContext.drawImage(portrait, patchLeft + x - shiftX * weight,
-                patchTop + y - shiftY * weight, 1, 1, x, y, 1, 1);
-            }
-          }
-          if (cursorMoving && themeRed) {
-            irisContext.save();
-            irisContext.translate(width / 2 + shiftX, height / 2 + shiftY);
-            irisContext.scale(13, 8);
-            // Color blending keeps the iris texture and reflections at their original luminance.
-            irisContext.globalCompositeOperation = 'color';
-            var tint = irisContext.createRadialGradient(0, 0, 0, 0, 0, 1);
-            tint.addColorStop(0, 'transparent');
-            tint.addColorStop(.28, 'transparent');
-            tint.addColorStop(.55, themeRed);
-            tint.addColorStop(.72, themeRed);
-            tint.addColorStop(1, 'transparent');
-            irisContext.globalAlpha = .48;
-            irisContext.fillStyle = tint;
-            irisContext.fillRect(-1, -1, 2, 2);
-            irisContext.restore();
+        function isTitanFace(x, y) {
+          return Math.hypot((x - 1250) / 207, (y - 423) / 244) <= 1;
+        }
+
+        function revealTitan(x, y) {
+          if (!titanContext || !titan.naturalWidth) return false;
+          if (!(titanUnlocked ? isOnPortrait(x, y) : isTitanFace(x, y))) {
+            titanCanvas.classList.remove('is-revealed');
+            titanVisible = false;
+            return false;
           }
 
-          eyeContext.clearRect(patchLeft, patchTop, width, height);
-          eyeContext.drawImage(irisPatch, patchLeft, patchTop);
-        });
-        eyeCanvas.hidden = false;
-        portrait.classList.add('is-tracking');
-      }
+          titanContext.clearRect(0, 0, titanCanvas.width, titanCanvas.height);
+          var width = titanCanvas.width;
+          var height = titanCanvas.height;
+          titanContext.drawImage(portrait, 0, 0, width, height);
+          // Keep the fragment medium-sized as it moves from the face to the torso.
+          var centerX = Math.max(850, Math.min(1565, x));
+          var centerY = Math.max(250, Math.min(900, y));
+          titanContext.save();
+          titanContext.translate(centerX, centerY);
+          titanContext.beginPath();
+          titanContext.moveTo(-135, -95);
+          titanContext.lineTo(-75, -157);
+          titanContext.lineTo(37, -140);
+          titanContext.lineTo(111, -161);
+          titanContext.lineTo(161, -53);
+          titanContext.lineTo(114, 27);
+          titanContext.lineTo(139, 86);
+          titanContext.lineTo(52, 160);
+          titanContext.lineTo(-25, 126);
+          titanContext.lineTo(-112, 153);
+          titanContext.lineTo(-155, 44);
+          titanContext.lineTo(-106, -14);
+          titanContext.closePath();
+          titanContext.clip();
+          titanContext.translate(-centerX, -centerY);
+          titanContext.drawImage(titan, 0, 0, width, height);
+          titanContext.restore();
+          drawTitanTransformation();
+          titanCanvas.classList.add('is-revealed');
+          titanVisible = true;
+          unlockTitanEffects();
+          return true;
+        }
 
-      function resetPortrait() {
-        clearTimeout(eyeIdleTimer);
-        cursorMoving = false;
-        pointer = null;
-        portrait.classList.remove('is-tracking');
-        eyeCanvas.hidden = true;
-        hero.style.removeProperty('--portrait-x');
-        hero.style.removeProperty('--portrait-y');
-      }
+        if (portraitMotion.matches) titan.src = 'hero-titan.webp';
 
-      if (portrait.complete) prepareEyes();
-      else portrait.addEventListener('load', prepareEyes, { once: true });
-      hero.addEventListener('pointermove', function (event) {
-        if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
-        var wasRevealed = titanVisible;
-        if (portrait.naturalWidth) {
-          var placement = portraitPlacement();
-          if (revealTitan((event.clientX - placement.left) / placement.scale,
-            (event.clientY - placement.top) / placement.scale)) {
-            if (!wasRevealed) {
-              clearTimeout(eyeIdleTimer);
-              cursorMoving = false;
-              pointer = null;
-              eyeCanvas.hidden = true;
-              portrait.classList.remove('is-tracking');
-            }
+        function prepareEyes() {
+          // The iris centers are measured in the original 1672 × 941 portrait.
+          if (eyes.length || !eyeContext || !irisContext || portrait.naturalWidth !== 1672 || portrait.naturalHeight !== 941) return;
+          eyeCanvas.width = portrait.naturalWidth;
+          eyeCanvas.height = portrait.naturalHeight;
+          eyeContext.drawImage(portrait, 0, 0);
+          eyes = [[1140, 373], [1309, 361]];
+        }
+
+        var irisPatch = document.createElement('canvas');
+        irisPatch.width = 70;
+        irisPatch.height = 40;
+        var irisContext = irisPatch.getContext('2d');
+
+        var reflexSide = 0;
+        var reflexCrossing = 0;
+        var reflexLastPass = 0;
+        var reflexTimer;
+        var reflexRelease;
+        var reflexActive = false;
+
+        function trackAckermanReflex(event, placement) {
+          clearTimeout(reflexTimer);
+          var x = (event.clientX - placement.left) / placement.scale;
+          var y = (event.clientY - placement.top) / placement.scale;
+          if (y < 200 || y > 565) {
+            reflexSide = 0;
             return;
           }
+
+          var now = performance.now();
+          var side = x < 1080 ? -1 : x > 1420 ? 1 : 0;
+          if (side && side !== reflexSide) {
+            if (reflexSide && now - reflexCrossing <= 680) {
+              reflexLastPass = now;
+            }
+            reflexSide = side;
+            reflexCrossing = now;
+          } else if (side) {
+            reflexCrossing = now;
+          }
+
+          if (!reflexLastPass || now - reflexLastPass > 1450 || isOnPortrait(x, y)) return;
+          reflexTimer = setTimeout(function () {
+            if (!pointer || titanVisible || !portraitMotion.matches) return;
+            reflexLastPass = 0;
+            reflexActive = true;
+            if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
+            clearTimeout(reflexRelease);
+            reflexRelease = setTimeout(function () {
+              reflexActive = false;
+              if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
+            }, 650);
+          }, 130);
         }
-        var bounds = hero.getBoundingClientRect();
-        var x = (event.clientX - bounds.left) / bounds.width - .5;
-        var y = (event.clientY - bounds.top) / bounds.height - .5;
-        hero.style.setProperty('--portrait-x', (x * 28) + 'px');
-        hero.style.setProperty('--portrait-y', (y * 18) + 'px');
-        if (pointer && pointer.x === event.clientX && pointer.y === event.clientY) return;
-        pointer = { x: event.clientX, y: event.clientY };
-        if (!eyes.length) return;
-        cursorMoving = true;
-        clearTimeout(eyeIdleTimer);
-        eyeIdleTimer = setTimeout(function () {
+
+        function drawEyes() {
+          eyeFrame = 0;
+          if (!pointer || !portraitMotion.matches || !eyes.length) return;
+          if (titanVisible) return;
+          var placement = portraitPlacement();
+          var scale = placement.scale;
+          var left = placement.left;
+          var top = placement.top;
+
+          // A shared gaze vector keeps both eyes moving in parallel.
+          var dx = pointer.x - (left + (eyes[0][0] + eyes[1][0]) / 2 * scale);
+          var dy = pointer.y - (top + (eyes[0][1] + eyes[1][1]) / 2 * scale);
+          var distance = Math.max(120, Math.hypot(dx, dy));
+          var gazeX = 5 * dx / distance;
+          var gazeY = 2.5 * dy / distance;
+          var themeRed = getComputedStyle(hero).getPropertyValue('--red').trim();
+
+          eyes.forEach(function (eye, index) {
+            var boost = reflexActive && index === 1 ? 2.65 : 1;
+            var shiftX = gazeX * boost;
+            var shiftY = gazeY * boost;
+            var width = irisPatch.width;
+            var height = irisPatch.height;
+            var patchLeft = eye[0] - width / 2;
+            var patchTop = eye[1] - height / 2;
+
+            // Replace the eye region with one continuous warp of the photograph.
+            // The center moves as one piece, while the warp tapers toward the eyelids.
+            irisContext.clearRect(0, 0, width, height);
+            irisContext.drawImage(portrait, patchLeft, patchTop, width, height, 0, 0, width, height);
+            for (var y = 0; y < height; y++) {
+              for (var x = 0; x < width; x++) {
+                var radius = Math.hypot((x + .5 - width / 2) / 32, (y + .5 - height / 2) / 17);
+                if (radius >= 1) continue;
+                var taper = Math.min(1, (1 - radius) / .5);
+                var weight = taper * taper * (3 - 2 * taper);
+                irisContext.clearRect(x, y, 1, 1);
+                irisContext.drawImage(portrait, patchLeft + x - shiftX * weight,
+                  patchTop + y - shiftY * weight, 1, 1, x, y, 1, 1);
+              }
+            }
+            if (cursorMoving && themeRed) {
+              irisContext.save();
+              irisContext.translate(width / 2 + shiftX, height / 2 + shiftY);
+              irisContext.scale(13, 8);
+              // Color blending keeps the iris texture and reflections at their original luminance.
+              irisContext.globalCompositeOperation = 'color';
+              var tint = irisContext.createRadialGradient(0, 0, 0, 0, 0, 1);
+              tint.addColorStop(0, 'transparent');
+              tint.addColorStop(.28, 'transparent');
+              tint.addColorStop(.55, themeRed);
+              tint.addColorStop(.72, themeRed);
+              tint.addColorStop(1, 'transparent');
+              irisContext.globalAlpha = .48;
+              irisContext.fillStyle = tint;
+              irisContext.fillRect(-1, -1, 2, 2);
+              irisContext.restore();
+            }
+
+            eyeContext.clearRect(patchLeft, patchTop, width, height);
+            eyeContext.drawImage(irisPatch, patchLeft, patchTop);
+          });
+          eyeCanvas.hidden = false;
+          portrait.classList.add('is-tracking');
+        }
+
+        function resetPortrait() {
+          clearTimeout(eyeIdleTimer);
           cursorMoving = false;
+          pointer = null;
+          portrait.classList.remove('is-tracking');
+          eyeCanvas.hidden = true;
+          hero.style.removeProperty('--portrait-x');
+          hero.style.removeProperty('--portrait-y');
+        }
+
+        if (portrait.complete) prepareEyes();
+        else portrait.addEventListener('load', prepareEyes, { once: true });
+        var reflection = hero.querySelector('.tatakae-reflection');
+        var reflectionContext = reflection.getContext('2d');
+        var duster = hero.querySelector('.hero-duster');
+        var horse = hero.querySelector('.hero-horse');
+        var portraitClicks = 0;
+        var reflectionTimer;
+        var inSweepCorner = false;
+        var horseTimer;
+        var heroVisible = false;
+        var horseMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+        function scheduleHorse() {
+          clearTimeout(horseTimer);
+          if (!titanUnlocked || !heroVisible || document.hidden || !horseMotion.matches) return;
+          // Leave a randomly sized pause between crossings.
+          horseTimer = setTimeout(function () {
+            horse.classList.add('is-playing');
+            scheduleHorse();
+          }, 6000 + Math.random() * 12000);
+        }
+
+        new IntersectionObserver(function (entries) {
+          heroVisible = entries[0].intersectionRatio >= .15;
+          scheduleHorse();
+        }, { threshold: .15 }).observe(hero);
+        document.addEventListener('visibilitychange', scheduleHorse);
+        horseMotion.addEventListener('change', function () {
+          if (!horseMotion.matches) horse.classList.remove('is-playing');
+          scheduleHorse();
+        });
+
+        hero.addEventListener('click', function (event) {
+          if (!titanUnlocked || !portraitMotion.matches || event.pointerType !== 'mouse' ||
+            !portrait.naturalWidth || !reflectionContext || event.target.closest('a, button')) return;
+          var placement = portraitPlacement();
+          var x = (event.clientX - placement.left) / placement.scale;
+          var y = (event.clientY - placement.top) / placement.scale;
+          if (Math.hypot((x - 1260) / 260, (y - 397) / 335) > 1) return;
+          portraitClicks++;
+          if (portraitClicks % 3 !== 0) return;
+
+          reflectionContext.clearRect(0, 0, reflection.width, reflection.height);
+          reflectionContext.save();
+          reflectionContext.beginPath();
+          reflectionContext.ellipse(1309, 361, 26, 13, 0, 0, Math.PI * 2);
+          reflectionContext.clip();
+          reflectionContext.fillStyle = '#ffe9b0';
+          reflectionContext.shadowColor = '#ff9b54';
+          reflectionContext.shadowBlur = 7;
+          reflectionContext.font = '700 10px sans-serif';
+          reflectionContext.textAlign = 'center';
+          reflectionContext.textBaseline = 'middle';
+          reflectionContext.fillText('TATAKAE', 1309, 361, 49);
+          reflectionContext.restore();
+          reflection.hidden = false;
+          clearTimeout(reflectionTimer);
+          reflectionTimer = setTimeout(function () { reflection.hidden = true; }, 1650);
+        });
+
+        function checkHeroCorners(event) {
+          var bounds = hero.getBoundingClientRect();
+          var x = event.clientX - bounds.left;
+          var y = event.clientY - bounds.top;
+          var inCorner = x >= bounds.width - 105 && y <= 100;
+          if (inCorner && !inSweepCorner && !duster.classList.contains('is-playing')) {
+            duster.classList.add('is-playing');
+            hero.dispatchEvent(new CustomEvent('levi-sweep', { detail: bounds }));
+          }
+          inSweepCorner = inCorner;
+
+        }
+
+        duster.addEventListener('animationend', function () { duster.classList.remove('is-playing'); });
+        horse.addEventListener('animationend', function () { horse.classList.remove('is-playing'); });
+        var bladeMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+        var bladePoint = null;
+        function drawBladeTrail(event) {
+          if (!titanUnlocked || !bladeMotion.matches || event.pointerType !== 'mouse' ||
+            event.target.closest('a, button, summary, input, textarea, select, label, video, iframe')) {
+            bladePoint = null;
+            return;
+          }
+          var now = performance.now();
+          var point = { x: event.clientX, y: event.clientY, time: now };
+          if (!bladePoint || now - bladePoint.time > 110) {
+            bladePoint = point;
+            return;
+          }
+
+          var dx = point.x - bladePoint.x;
+          var dy = point.y - bladePoint.y;
+          var distance = Math.hypot(dx, dy);
+          if (distance < 8 || now - bladePoint.time < 20) return;
+
+          var length = Math.min(distance, 45);
+          var streak = document.createElement('span');
+          streak.className = 'scout-blade-trail';
+          streak.setAttribute('aria-hidden', 'true');
+          streak.style.left = (point.x - dx * length / distance) + 'px';
+          streak.style.top = (point.y - dy * length / distance) + 'px';
+          streak.style.width = length + 'px';
+          var angle = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+          document.body.appendChild(streak);
+          var animation = streak.animate([
+            { opacity: .88, transform: angle },
+            { opacity: 0, transform: angle + ' scaleY(.3)' }
+          ], { duration: 260, easing: 'ease-out' });
+          animation.onfinish = animation.oncancel = function () { streak.remove(); };
+          bladePoint = point;
+        }
+
+        document.addEventListener('pointermove', drawBladeTrail, { passive: true });
+
+        var ocean = hero.querySelector('.hero-ocean');
+        var oceanTimer;
+        var oceanPoint;
+        function watchForOcean(event) {
+          if (event.target.closest('a, button')) {
+            clearTimeout(oceanTimer);
+            oceanPoint = null;
+            return;
+          }
+          if (oceanPoint && Math.hypot(event.clientX - oceanPoint.x, event.clientY - oceanPoint.y) <= 8) return;
+          clearTimeout(oceanTimer);
+          oceanPoint = { x: event.clientX, y: event.clientY };
+          oceanTimer = setTimeout(function () {
+            ocean.classList.remove('is-visible');
+            void ocean.offsetWidth;
+            ocean.classList.add('is-visible');
+          }, 3000);
+        }
+
+        hero.addEventListener('pointermove', function (event) {
+          if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
+          if (titanUnlocked) {
+            watchForOcean(event);
+            checkHeroCorners(event);
+          }
+          var wasRevealed = titanVisible;
+          if (portrait.naturalWidth) {
+            var placement = portraitPlacement();
+            if (titanUnlocked && placement.scale) trackAckermanReflex(event, placement);
+            if (placement.scale && (titanUnlocked || !event.target.closest('a, button')) &&
+              revealTitan((event.clientX - placement.left) / placement.scale,
+              (event.clientY - placement.top) / placement.scale)) {
+              if (!wasRevealed) {
+                clearTimeout(eyeIdleTimer);
+                cursorMoving = false;
+                pointer = null;
+                eyeCanvas.hidden = true;
+                portrait.classList.remove('is-tracking');
+              }
+              return;
+            }
+          }
+          if (!titanUnlocked) return;
+          var bounds = hero.getBoundingClientRect();
+          var x = (event.clientX - bounds.left) / bounds.width - .5;
+          var y = (event.clientY - bounds.top) / bounds.height - .5;
+          hero.style.setProperty('--portrait-x', (x * 28) + 'px');
+          hero.style.setProperty('--portrait-y', (y * 18) + 'px');
+          if (pointer && pointer.x === event.clientX && pointer.y === event.clientY) return;
+          pointer = { x: event.clientX, y: event.clientY };
+          if (!eyes.length) return;
+          cursorMoving = true;
+          clearTimeout(eyeIdleTimer);
+          eyeIdleTimer = setTimeout(function () {
+            cursorMoving = false;
+            if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
+          }, 110);
           if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
-        }, 110);
-        if (!eyeFrame) eyeFrame = requestAnimationFrame(drawEyes);
-      }, { passive: true });
-      function endHeroTracking() {
-        resetPortrait();
-        revealTitan(Infinity, Infinity);
+        }, { passive: true });
+        function endHeroTracking() {
+          clearTimeout(reflexTimer);
+          clearTimeout(reflexRelease);
+          reflexSide = 0;
+          reflexLastPass = 0;
+          reflexActive = false;
+          clearTimeout(oceanTimer);
+          oceanPoint = null;
+          ocean.classList.remove('is-visible');
+          inSweepCorner = false;
+          reflection.hidden = true;
+          clearTimeout(reflectionTimer);
+          resetPortrait();
+          revealTitan(Infinity, Infinity);
+        }
+        hero.addEventListener('pointerleave', endHeroTracking);
+        portraitMotion.addEventListener('change', function () {
+          endHeroTracking();
+          if (portraitMotion.matches && !titan.getAttribute('src')) titan.src = 'hero-titan.webp';
+        });
+        var scoutSignal = hero.querySelector('.scout-emblem');
+        var smoke = document.querySelector('.scout-flare');
+        var smokeContext = smoke.getContext('2d');
+        var smokeFrame;
+        var smokeMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+        scoutSignal.addEventListener('click', function () {
+          if (!smokeContext || !smokeMotion.matches) return;
+          cancelAnimationFrame(smokeFrame);
+          var width = smoke.width = window.innerWidth;
+          var height = smoke.height = window.innerHeight;
+          var start = performance.now();
+          var particles = Array.from({ length: 104 }, function (_, index) {
+            return { born: index * 22, drift: Math.random() * 2 - 1, size: .65 + Math.random() * .75 };
+          });
+          smoke.classList.add('is-playing');
+
+          function renderSmoke(now) {
+            var elapsed = now - start;
+            smokeContext.clearRect(0, 0, width, height);
+            if (elapsed > 5100 || !smokeMotion.matches) {
+              smoke.classList.remove('is-playing');
+              return;
+            }
+
+            particles.forEach(function (particle) {
+              var age = (elapsed - particle.born) / 2750;
+              if (age <= 0 || age >= 1) return;
+              var flight = Math.min(1, particle.born / 1250);
+              var ascent = 1 - Math.pow(1 - flight, 2);
+              // The flare climbs quickly. The exhaust stays behind and expands in the wind.
+              var x = width * (.68 - .11 * ascent + (.045 + .12 * flight) * age + particle.drift * age * (.014 + .085 * flight));
+              var y = height * (1.015 - .78 * ascent - age * (.055 + .05 * flight));
+              var radius = particle.size * (3 + age * (10 + 49 * flight));
+              var cloud = smokeContext.createRadialGradient(x, y, 0, x, y, radius);
+              var opacity = .5 * (1 - age) * Math.min(1, age * 24);
+              cloud.addColorStop(0, 'rgba(94, 153, 85,' + opacity + ')');
+              cloud.addColorStop(.47, 'rgba(52, 107, 65,' + opacity * .55 + ')');
+              cloud.addColorStop(1, 'rgba(43, 80, 54, 0)');
+              smokeContext.fillStyle = cloud;
+              smokeContext.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+            });
+
+            if (elapsed < 1250) {
+              var climb = 1 - Math.pow(1 - Math.max(0, elapsed / 1250), 2);
+              smokeContext.fillStyle = '#b8e28b';
+              smokeContext.beginPath();
+              smokeContext.arc(width * (.68 - .11 * climb), height * (1.015 - .78 * climb), 2.4, 0, Math.PI * 2);
+              smokeContext.fill();
+            }
+            smokeFrame = requestAnimationFrame(renderSmoke);
+          }
+
+          smokeFrame = requestAnimationFrame(renderSmoke);
+        });
+
+        var transmission = document.querySelector('.scout-transmission');
+        var transmissionTimer;
+        scoutSignal.addEventListener('dblclick', function () {
+          clearTimeout(transmissionTimer);
+          transmission.hidden = true;
+          transmissionTimer = setTimeout(function () {
+            transmission.textContent = document.documentElement.lang === 'fr'
+              ? 'Signal vert. Voie libre. Éclaireurs, reprenez la formation.'
+              : 'Green signal. Route clear. Scouts, resume formation.';
+            transmission.hidden = false;
+            transmissionTimer = setTimeout(function () { transmission.hidden = true; }, 2400);
+          }, 850);
+        });
+
+        var footerLogo = document.querySelector('.footer-logo');
+        var footerPaths = document.querySelector('.footer-paths');
+        var pathsHoldTimer;
+        var pathsHeld = false;
+        function startPathsHold() {
+          pathsHeld = false;
+          clearTimeout(pathsHoldTimer);
+          pathsHoldTimer = setTimeout(function () {
+            pathsHeld = true;
+            footerPaths.classList.add('is-active');
+            footerLogo.setAttribute('aria-pressed', 'true');
+          }, 2000);
+        }
+        function stopPathsHold() { clearTimeout(pathsHoldTimer); }
+        footerLogo.addEventListener('pointerdown', startPathsHold);
+        ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (name) {
+          footerLogo.addEventListener(name, stopPathsHold);
+        });
+        footerLogo.addEventListener('keydown', function (event) {
+          if (event.key === ' ' && !event.repeat) startPathsHold();
+        });
+        footerLogo.addEventListener('keyup', stopPathsHold);
+        footerLogo.addEventListener('click', function () {
+          if (pathsHeld) { pathsHeld = false; return; }
+          var active = footerPaths.classList.toggle('is-active');
+          footerLogo.setAttribute('aria-pressed', String(active));
+        });
+
+        var cableArt = hero.querySelector('.odm-cables');
+        var cables = cableArt.querySelectorAll('path');
+        hero.addEventListener('dblclick', function (event) {
+          if (!titanUnlocked || !portraitMotion.matches || event.target.closest('a, button, .hero-content')) return;
+          var placement = portraitPlacement();
+          if (portrait.naturalWidth && isOnPortrait((event.clientX - placement.left) / placement.scale,
+            (event.clientY - placement.top) / placement.scale)) return;
+
+          var bounds = hero.getBoundingClientRect();
+          var x = event.clientX - bounds.left;
+          var y = event.clientY - bounds.top;
+          cableArt.setAttribute('viewBox', '0 0 ' + bounds.width + ' ' + bounds.height);
+          cables[0].setAttribute('d', 'M' + x + ' ' + y + ' L12 18');
+          cables[1].setAttribute('d', 'M' + x + ' ' + y + ' L' + (bounds.width - 12) + ' 18');
+          cableArt.classList.remove('is-playing');
+          void cableArt.getBoundingClientRect();
+          cableArt.classList.add('is-playing');
+        });
+
+        var wall = document.querySelector('.wall-maria');
+        var wallClicks = 0;
+        var wallMessage = document.querySelector('.wall-message');
+        var wallMessageTimer;
+        wall.addEventListener('click', function () {
+          wallClicks++;
+          if (wallClicks % 6 === 4) {
+            wallMessage.hidden = false;
+            wallMessageTimer = setTimeout(function () { wallMessage.hidden = true; }, 2300);
+          }
+          if (wallClicks % 3 !== 0) return;
+          var cracked = wall.classList.toggle('is-cracked');
+          wall.setAttribute('aria-pressed', String(cracked));
+          if (!cracked) {
+            clearTimeout(wallMessageTimer);
+            wallMessage.hidden = true;
+          }
+        });
+
+        var potato = document.querySelector('.sasha-potato');
+        potato.addEventListener('click', function () {
+          var bites = (Number(potato.dataset.bites) + 1) % 4;
+          potato.dataset.bites = String(bites);
+          potato.setAttribute('aria-label', bites === 3 ? 'Bring back Sasha’s potato' : 'Take a bite of Sasha’s potato');
+        });
+        var contactMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+        document.getElementById('contact').addEventListener('click', function (event) {
+          var link = event.target.closest('a.contact-info-item');
+          if (!titanUnlocked || !link || !contactMotion.matches) return;
+
+          link.querySelector('.colossal-burst')?.remove();
+          var burst = document.createElement('span');
+          burst.className = 'colossal-burst';
+          burst.setAttribute('aria-hidden', 'true');
+          burst.innerHTML = '<span class="colossal-ring"></span>' +
+            '<svg class="colossal-cloud" viewBox="0 0 140 122">' +
+            '<path class="cloud-base" d="M13 107q12-11 27-7 8-7 26-3 18-5 33 1 17-3 27 9-17 10-56 10-36 1-57-10Z"/>' +
+            '<path class="cloud-cap" d="M62 102c5-17 2-30-5-44C38 59 24 55 18 47 4 37 12 22 25 21c1-13 16-18 26-12 8-10 26-10 36-2 13-6 27 1 30 12 16 2 21 18 10 28-8 9-21 11-41 11-8 13-9 28-4 44 9 1 14 4 16 8H44c3-5 10-7 18-8Z"/>' +
+            '<path class="cloud-shadow" d="M23 43c10 4 20 5 31 1 8 6 18 8 26 2 13 4 24 2 39-2-7 8-24 12-41 10-3 13-3 27 0 39l-7 11-5-10c3-13 1-27-4-40-16 1-31-2-39-11Z"/>' +
+            '<path class="cloud-core" d="M25 32q-3-10 10-10 4-14 19-8 14-10 27 0 14-7 24 3l1 8q15-1 13 8-8 9-23 3-10 9-24 1-13 7-26-2-12 4-21-3Z"/>' +
+            '</svg>';
+          link.appendChild(burst);
+          setTimeout(function () { burst.remove(); }, 1100);
+        });
+
+        var hangeDialog = document.querySelector('.hange-dialog');
+        document.querySelector('.hange-notes').addEventListener('click', function () {
+          hangeDialog.showModal();
+        });
+
+        var dusk = document.querySelector('.walls-at-dusk');
+        function showDuskWall() {
+          dusk.classList.remove('is-playing');
+          if (!titanUnlocked || document.documentElement.getAttribute('data-theme') !== 'dark' || !smokeMotion.matches) return;
+          void dusk.getBoundingClientRect();
+          dusk.classList.add('is-playing');
+        }
+        var titanHeadingHover = matchMedia('(any-hover: hover)');
+        document.querySelectorAll('.titan-heading-trigger').forEach(function (heading) {
+          var titanPortrait = document.getElementById(heading.getAttribute('aria-controls'));
+          function showTitanGlimpse() {
+            if (!titanUnlocked || !titanPortrait.hidden) return;
+            titanPortrait.hidden = false;
+            heading.setAttribute('aria-expanded', 'true');
+            setTimeout(function () {
+              titanPortrait.hidden = true;
+              heading.setAttribute('aria-expanded', 'false');
+            }, 5000);
+          }
+
+          heading.addEventListener('pointerenter', function (event) {
+            if (titanHeadingHover.matches && event.pointerType !== 'touch') showTitanGlimpse();
+          });
+          heading.addEventListener('focus', function () {
+            if (heading.matches(':focus-visible')) showTitanGlimpse();
+          });
+          heading.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') showTitanGlimpse();
+          });
+        });
+
+        var spyglass = document.querySelector('.sea-spyglass');
+        var seaWindow = document.querySelector('.sea-window');
+        document.querySelectorAll('[data-open-sea]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            if (titanUnlocked && !seaWindow.open) seaWindow.showModal();
+          });
+        });
+        function watchProjectPaths() {
+          var paths = document.querySelector('.project-paths');
+          var observer = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) return;
+            paths.classList.add('is-playing');
+            observer.disconnect();
+          });
+          observer.observe(paths.parentElement.querySelector('article'));
+        }
+        document.querySelector('.rumbling-footprint').addEventListener('click', function () {
+          if (!titanUnlocked) return;
+          var flameCanvas = document.getElementById('flame-canvas');
+          document.documentElement.classList.add('is-rumbling-started');
+          function finishRumbling() {
+            flameCanvas.dispatchEvent(new Event('rumbling-ashfall'));
+          }
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finishRumbling();
+          } else {
+            setTimeout(finishRumbling, 7200);
+            flameCanvas.classList.add('is-rumbling');
+          }
+        }, { once: true });
+        var seaTimer;
+        spyglass.addEventListener('click', function () {
+          if (seaWindow.open) return;
+          seaWindow.showModal();
+          seaTimer = setTimeout(function () { seaWindow.close(); }, 5500);
+        });
+        seaWindow.addEventListener('close', function () {
+          clearTimeout(seaTimer);
+        });
+
+        var crown = document.querySelector('.historia-turn');
+        var crownStamp = crown.querySelector('.historia-stamp');
+        var march = document.querySelector('.long-march');
+        var marchTimer;
+        function startLongMarch() {
+          clearTimeout(marchTimer);
+          march.classList.remove('is-playing');
+          void march.offsetWidth;
+          march.classList.add('is-playing');
+          marchTimer = setTimeout(function () { march.classList.remove('is-playing'); }, 4500);
+        }
+        function showCrownSide(turned) {
+          crown.setAttribute('aria-pressed', String(turned));
+          crownStamp.textContent = turned ? 'Krista' : 'Historia';
+        }
+        crown.addEventListener('click', function () {
+          showCrownSide(crown.getAttribute('aria-pressed') !== 'true');
+          startLongMarch();
+        });
+        crown.closest('details').addEventListener('toggle', function (event) {
+          if (!event.currentTarget.open) showCrownSide(false);
+        });
+
+        var erwinMarker = document.querySelector('.erwin-map-marker');
+        var erwinLocal = document.querySelector('.erwin-local-map');
+        var erwinWorld = document.getElementById('erwin-world-map');
+        function setErwinMap(wide) {
+          erwinMarker.setAttribute('aria-expanded', String(wide));
+          erwinLocal.hidden = wide;
+          erwinWorld.toggleAttribute('hidden', !wide);
+          erwinWorld.style.display = wide ? '' : 'none';
+        }
+        erwinMarker.addEventListener('click', function () { setErwinMap(erwinWorld.hasAttribute('hidden')); });
+        erwinMarker.closest('details').addEventListener('toggle', function (event) {
+          if (!event.currentTarget.open) setErwinMap(false);
+        });
+
+        document.querySelectorAll('.hidden-keepsake').forEach(function (keepsake) {
+          var closeTimer;
+          function scheduleKeepsakeClose() {
+            clearTimeout(closeTimer);
+            if (!keepsake.open) return;
+            closeTimer = setTimeout(function () {
+              keepsake.open = false;
+            }, 3000);
+          }
+          keepsake.addEventListener('toggle', scheduleKeepsakeClose);
+          keepsake.addEventListener('click', function (event) {
+            if (event.target.closest('button')) scheduleKeepsakeClose();
+          });
+        });
+        return showDuskWall;
       }
-      hero.addEventListener('pointerleave', endHeroTracking);
-      portraitMotion.addEventListener('change', function () {
-        endHeroTracking();
-        if (portraitMotion.matches && !titan.getAttribute('src')) titan.src = 'hero-titan.webp';
-      });
+
       var sections = document.querySelectorAll('section'), navLinks = document.querySelectorAll('.sidebar-nav a');
       addEventListener('scroll', function () { var cur = ''; sections.forEach(function (s) { if (scrollY >= s.offsetTop - 200) cur = s.id }); navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.section === cur) }) }, { passive: true });
       var sidebar = document.getElementById('sidebar'), sOverlay = document.getElementById('sidebarOverlay');
+      var sidebarLogo = sidebar.querySelector('.sidebar-logo');
+      var scoutReport = sidebar.querySelector('.sidebar-scout-report');
+      var logoClicks = 0;
+      var scoutReportTimer;
+      sidebarLogo.addEventListener('click', function () {
+        logoClicks++;
+        if (logoClicks < 3) return;
+        logoClicks = 0;
+        scoutReport.hidden = false;
+        clearTimeout(scoutReportTimer);
+        scoutReportTimer = setTimeout(function () { scoutReport.hidden = true; }, 5500);
+      });
       var menuToggle = document.getElementById('mobileToggle');
       var drawerLayout = matchMedia('(max-width: 900px), (max-width: 1100px) and (pointer: coarse)');
       function closeSB() {
@@ -2959,13 +4813,57 @@
           menuToggle.focus();
         }
       });
-      sOverlay.onclick = closeSB; navLinks.forEach(function (a) { a.addEventListener('click', closeSB) });
+      var contactNav = sidebar.querySelector('[data-section=contact]');
+      var wallsRevealTimer;
+      var wallsEmber = sidebar.querySelector('.walls-ember-button');
+      function clearWallsReveal() {
+        clearTimeout(wallsRevealTimer);
+        wallsEmber.hidden = true;
+        contactNav.classList.remove('is-walls-revealed', 'is-ymir-revealed');
+      }
+      wallsEmber.addEventListener('click', function () {
+        clearTimeout(wallsRevealTimer);
+        contactNav.classList.add('is-ymir-revealed');
+        wallsEmber.hidden = true;
+        contactNav.focus({ preventScroll: true });
+        wallsRevealTimer = setTimeout(clearWallsReveal, 2400);
+      });
+      var wallsSequence = ['home', 'experience', 'contact'];
+      var wallsProgress = 0;
+      sOverlay.onclick = closeSB;
+      navLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          if (!titanUnlocked) {
+            closeSB();
+            return;
+          }
+          var section = link.dataset.section;
+          if (section === wallsSequence[wallsProgress]) {
+            wallsProgress++;
+          } else {
+            wallsProgress = section === wallsSequence[0] ? 1 : 0;
+          }
+
+          if (wallsProgress === wallsSequence.length) {
+            scoutReport.hidden = true;
+            clearWallsReveal();
+            void contactNav.offsetWidth;
+            contactNav.classList.add('is-walls-revealed');
+            wallsEmber.hidden = false;
+            wallsRevealTimer = setTimeout(clearWallsReveal, 4800);
+            wallsProgress = 0;
+          } else {
+            clearWallsReveal();
+            closeSB();
+          }
+        });
+      });
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible') }) }, { threshold: .15 }).observe && document.querySelectorAll('.reveal').forEach(function (el) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('visible') }) }, { threshold: .15 }).observe(el) });
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.style.width = e.target.dataset.width + '%' }) }, { threshold: .3 }).observe && document.querySelectorAll('.skill-bar-fill').forEach(function (b) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.style.width = e.target.dataset.width + '%' }) }, { threshold: .3 }).observe(b) });
       var circ = 2 * Math.PI * 36;
       document.querySelectorAll('.lang-circle .fill').forEach(function (c) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var pct = parseFloat(e.target.dataset.pct); e.target.style.strokeDashoffset = circ - (circ * pct / 100) } }) }, { threshold: .5 }).observe(c) });
       var lang = 'en'; document.getElementById('langToggle').onclick = function () { lang = lang === 'en' ? 'fr' : 'en'; document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-' + lang) }); document.documentElement.lang = lang === 'en' ? 'en' : 'fr' };
-      document.getElementById('themeToggle').onclick = function () { var t = document.documentElement; var isDark = t.getAttribute('data-theme') === 'dark'; t.setAttribute('data-theme', isDark ? 'light' : 'dark'); document.getElementById('themeIcon').innerHTML = isDark ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>' : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>' };
+      document.getElementById('themeToggle').onclick = function () { var t = document.documentElement; var isDark = t.getAttribute('data-theme') === 'dark'; t.setAttribute('data-theme', isDark ? 'light' : 'dark'); if (showDuskWall) showDuskWall(); document.getElementById('themeIcon').innerHTML = isDark ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>' : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>' };
     })();
     // Full-Page Flame & Ember System
     (function () {
@@ -2974,6 +4872,17 @@
       var fctx = fc.getContext('2d'), fw, fh;
       var embers = [], flames = [], glows = [];
       var time = 0, breathCycle = 0;
+      var ashfallUntil = 0;
+      fc.addEventListener('rumbling-ashfall', function () { ashfallUntil = performance.now() + 4800; });
+      document.getElementById('home').addEventListener('levi-sweep', function (event) {
+        var bounds = event.detail;
+        embers.forEach(function (ember, index) {
+          if (ember.x >= bounds.right - 220 && ember.x <= bounds.right &&
+            ember.y >= bounds.top && ember.y <= bounds.top + 135) {
+            embers[index] = spawnEmber();
+          }
+        });
+      });
 
       function fResize() { fw = fc.width = innerWidth; fh = fc.height = innerHeight }
 
@@ -3064,12 +4973,20 @@
         }
 
         // === EMBERS — small bright rising particles ===
+        var ashfall = performance.now() < ashfallUntil;
         for (var i = 0; i < embers.length; i++) {
           var e = embers[i];
           e.x += e.vx + Math.sin(e.phase) * 0.3 * e.drift;
-          e.y += e.vy; e.phase += 0.03; e.life++;
+          e.y += ashfall ? Math.abs(e.vy) : e.vy; e.phase += 0.03; e.life++;
           if (e.life >= e.maxLife || e.y < -15) { embers[i] = spawnEmber(); continue }
           var prog = e.life / e.maxLife;
+          if (ashfall) {
+            fctx.fillStyle = 'rgba(196,194,191,.45)';
+            fctx.beginPath();
+            fctx.arc(e.x, e.y, 1.2, 0, Math.PI * 2);
+            fctx.fill();
+            continue;
+          }
           var fadeIn = Math.min(e.life / 20, 1);
           var fadeOut = Math.min((e.maxLife - e.life) / 30, 1);
           var a = fadeIn * fadeOut * (0.65 + Math.sin(e.phase * 2) * 0.2) * breathInt;
