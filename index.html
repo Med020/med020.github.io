@@ -2580,6 +2580,28 @@
       .scout-loader g { animation: none; }
       .scout-loaded .scout-loader { display: none; }
     }
+    .ymir-in-paths { display: none; }
+    @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+      .desktop-effects #home:has(.titan-layer.is-revealed) .ymir-in-paths {
+        display: block;
+        position: absolute;
+        right: 46px;
+        top: 58%;
+        transform: translateY(-25%);
+        width: clamp(24px, 2.5vw, 36px);
+        aspect-ratio: 1 / 3;
+        z-index: 1;
+        pointer-events: none;
+        background: url("ymir-paths.webp") center / contain no-repeat;
+        opacity: .14;
+        filter: brightness(.68) blur(.35px);
+        animation: ymir-in-paths-appear 650ms ease-out both;
+      }
+      @keyframes ymir-in-paths-appear { from { opacity: 0; } to { opacity: .14; } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .desktop-effects #home:has(.titan-layer.is-revealed) .ymir-in-paths { animation: none; }
+    }
   </style>
 </head>
 
@@ -2680,6 +2702,7 @@
   <main class="main">
     <section id="home">
       <div class="hero-container">
+        <div class="ymir-in-paths" aria-hidden="true"></div>
         <div class="hero-sculpture" aria-hidden="true">
           <img src="image.png" alt="" fetchpriority="high">
           <canvas hidden></canvas>
