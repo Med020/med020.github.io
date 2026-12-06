@@ -178,6 +178,27 @@
       font-size: .85rem;
       line-height: 1.3;
     }
+    .scout-mission-start { text-align: start; cursor: pointer; }
+    .scout-mission {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 960;
+      width: min(320px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border: 1px solid #708466;
+      border-radius: 8px;
+      background: #162018;
+      color: #e2eddd;
+      box-shadow: 0 10px 30px #0008;
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+    .scout-mission summary { cursor: pointer; font-weight: 700; }
+    .scout-mission p { margin: 8px 0 0; }
+    .scout-mission-progress { color: #bad4ae; font-weight: 700; }
+    .scout-mission button { margin-top: 10px; }
+    .scout-mission-replay[hidden] { display: none; }
 
     .walls-nav-slot { position: relative; }
     .walls-ember-button {
@@ -245,7 +266,7 @@
       .is-walls-revealed .walls-marker circle { animation: none; opacity: 1; }
     }
 
-    .sidebar:not(:hover):not(.open):not(:has(.sidebar-logo:focus-visible)) .sidebar-scout-report {
+    .sidebar:not(:hover):not(.open):not(:has(.sidebar-logo:focus-visible, .scout-mission-start:focus-visible)) .sidebar-scout-report {
       display: none;
     }
 
@@ -1749,24 +1770,6 @@
       100% { opacity: 0; transform: translateY(-19px) scale(1.22); }
     }
 
-    .hero-ocean {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0;
-      background:
-        linear-gradient(180deg, transparent 63%, #83c8ea60 64%, #2b708f35 65%, transparent 89%),
-        repeating-linear-gradient(178deg, transparent 0 9px, #7bb8d211 10px 11px);
-      mask-image: linear-gradient(transparent 56%, #000 72%, transparent 95%);
-    }
-
-    .hero-ocean.is-visible { animation: ocean-memory 2.8s ease-in-out both; }
-    @keyframes ocean-memory {
-      0%, 100% { opacity: 0; }
-      28%, 68% { opacity: .84; }
-    }
-
     .scout-transmission {
       position: fixed;
       top: 20dvh;
@@ -2201,7 +2204,8 @@
       display: block;
       width: 100%;
       overflow: visible;
-      filter: drop-shadow(0 2px 4px #200b13a0);
+      filter: contrast(1.16) drop-shadow(0 2px 3px #13080dd9)
+        drop-shadow(0 0 5px #b75c473d);
     }
 
     @keyframes section-titan-glimpse {
@@ -2505,6 +2509,27 @@
     .aot-button { width: 44px; height: 44px; cursor: pointer; opacity: .65; }
     .aot-button:is(:hover, :focus-visible) { opacity: 1; }
     .aot-button svg { width: 23px; }
+    .volunteering-heading { position: relative; }
+    .titan-unlocked .volunteering-heading { padding-inline-end: 44px; }
+    .titan-unlocked #titan-leadership[hidden] {
+      display: inline-block;
+      visibility: hidden;
+      width: clamp(54px, 7vw, 76px);
+      margin-inline-start: 8px;
+      vertical-align: middle;
+    }
+    .zeke-baseball { position: absolute; inset: 0 0 auto; height: 64px; pointer-events: none; }
+    .zeke-baseball button { position: absolute; right: 0; bottom: 0; pointer-events: auto; }
+    .zeke-baseball .zeke-pitch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .zeke-flying-ball, .zeke-mitt { opacity: 0; }
+    .is-pitching .zeke-flying-ball { animation: zeke-ball-flight 1050ms linear; }
+    .is-pitching .zeke-mitt { animation: zeke-mitt-catch 550ms ease-out 950ms; }
+    @keyframes zeke-ball-flight { 0%, 95% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes zeke-mitt-catch { 0%, 100% { opacity: 0; } 20%, 65% { opacity: .8; } }
+    @media (prefers-reduced-motion: reduce) {
+      .is-pitching .zeke-flying-ball { animation: none; }
+      .is-pitching .zeke-mitt { animation-delay: 0s; }
+    }
     .sea-crack { position: absolute; right: 0; top: 58%; z-index: 6; }
     .sea-crack svg { height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; }
     .footer-easter-eggs .rumbling-footprint { color: #de7769; }
@@ -2635,6 +2660,7 @@
       <span class="sidebar-logo-text">MOHAMED M. <span style="color: var(--red)">BALALI</span></span>
     </button>
     <p class="sidebar-scout-report" role="status" hidden data-en="Scout Regiment dispatch. The gates are clear. Advance beyond Wall Maria." data-fr="Dépêche du Bataillon d’exploration. Les portes sont dégagées. Avancez au-delà du mur Maria.">Scout Regiment dispatch. The gates are clear. Advance beyond Wall Maria.</p>
+    <button class="sidebar-scout-report scout-mission-start" type="button" hidden data-en="Accept the mission" data-fr="Accepter la mission">Accept the mission</button>
     <div class="sidebar-nav">
       <a href="#home" class="active" data-section="home"><svg viewBox="0 0 24 24">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -2712,7 +2738,6 @@
         <button class="scout-emblem" type="button" aria-label="Send a Scout smoke signal">
           <img data-src="scout-emblem.png" alt="">
         </button>
-        <div class="hero-ocean" aria-hidden="true"></div>
         <button class="aot-extra aot-button sea-crack" type="button" aria-label="Beyond the Walls" aria-haspopup="dialog" data-open-sea>
           <svg viewBox="0 0 36 52" aria-hidden="true"><path d="m34 2-13 13 5 10-14 9 4 8L2 50m10-16L3 26m23-1 8-4"/></svg>
         </button>
@@ -3152,7 +3177,7 @@
           </div>
         </div>
       </div>
-      <details class="hidden-keepsake">
+      <details class="hidden-keepsake levi-teacup">
         <summary>
           <span class="keepsake-label" data-en="Levi’s teacup" data-fr="La tasse de Livaï">Levi’s teacup</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5ZM17 9h2a2 2 0 0 1 0 4h-2M3 20h17M8 5h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3658,7 +3683,7 @@
       </div>
     </section>
     <section id="leadership">
-      <div class="reveal">
+      <div class="reveal volunteering-heading">
         <p class="section-label" data-en="Impact" data-fr="Impact">Impact</p>
         <h2 class="section-title">
           <button class="titan-heading-trigger" type="button" disabled aria-expanded="false" aria-controls="titan-leadership" data-en="VOLUNTEERING" data-fr="Volontariat">Volunteering</button>
@@ -3674,13 +3699,46 @@
 <path d="m27 31-11-8 1 13 12 9m64-13 13-9-2 14-10 8" fill="#a17058"/>
 <path d="M38 29 51 18h22l14 13-3 20-10 19-13 8-14-8-9-17Z" fill="#b08769"/>
 <path d="m36 34 18 1 7 7-8 4-13-6m47-6-17 1-8 7 8 4 13-5" fill="#4e302d"/>
-<path d="m45 40 8 3m17 0 8-3" stroke="#eacd98" stroke-width="2"/>
+<path d="m33 29 18 4 11 8 10-8 18-5-8 14-11 5-9-4-10 4-12-5Z" fill="#302022"/>
+<path d="m44 38 10 4m17 0 10-5" stroke="#f2bd78" stroke-width="2"/>
+<path d="m49 39 1 3m25-3-1 3" stroke="#1a1014" stroke-width="2"/>
 <path d="M43 54q18-17 36 0l-5 13-12 8-13-9Z" fill="#c19976"/>
-<path d="m54 52 8-4 8 4-5 6h-7Zm-3 11q11 7 22-1" fill="#583830"/>
+<path d="m53 52 9-6 9 6-5 6h-8Zm-7 14 9-7 8 2 10-3 7 6-8 7-12 2-9-3Z" fill="#322124"/>
+<path d="m52 64 4-2 3 4 4-4 4 3 4-4 4 2-3 3-15 2Z" fill="#d6bd9d"/>
+<path d="m24 29-5 15 8-4-6 17 12-6-5 17 11-6m55-36 7 14-7-3 8 15-11-3 8 16-12-5" fill="none" stroke="#322125" stroke-width="2.4"/>
 <path d="m20 60 9 7m-4-16 9 9m61-9-8 10m16-2-9 9m-52 4 5 8m29-7-5 8" stroke="#93715b" stroke-width="2"/></g>
             </svg>
           </span>
         </h2>
+        <div class="aot-extra zeke-baseball">
+          <svg class="zeke-pitch" viewBox="0 0 640 64" aria-hidden="true">
+            <defs>
+              <radialGradient id="zeke-mitt-leather" cx="42%" cy="54%" r="64%">
+                <stop stop-color="#553321"/>
+                <stop offset=".63" stop-color="#9a6036"/>
+                <stop offset="1" stop-color="#d5a16b"/>
+              </radialGradient>
+            </defs>
+            <g class="zeke-mitt" stroke-linejoin="round">
+              <path d="M-7 13Q-16 9-17 1t5-13q5-3 9 1 3-4 9-3 8 1 11 7 4 6 0 13-3 7-10 9l-4 4-12-2Z" fill="url(#zeke-mitt-leather)" stroke="#49291b" stroke-width="1.5"/>
+              <path d="M-12-8q4-4 8 0l3 5-5 7-6-3Z" fill="#392318" stroke="#b4784d" stroke-width="1.5"/>
+              <path d="m-11-6 7 5m-9-2 7 5m-7-3 8-4m-7 7 9-5" fill="none" stroke="#d2a576"/>
+              <path d="M-6 7q-1-6 5-9 6-4 12 0 4 3 2 7-2 6-8 7Z" fill="#613a27" stroke="#d09966"/>
+              <path d="M-14 2q0 7 8 10m5-22q7-4 13 1 6 5 4 11-1 7-8 10m-15 1 12 2-3 3-10-2Z" fill="none" stroke="#edbd86" stroke-dasharray="1.5 1.5"/>
+            </g>
+            <g class="zeke-flying-ball">
+              <circle r="6" fill="#ede0c9" stroke="#9a584d"/>
+              <path d="M-3-4Q0 0-3 4M3-4Q0 0 3 4" fill="none" stroke="#9a584d"/>
+              <animateMotion begin="indefinite" dur="1050ms" fill="freeze"/>
+            </g>
+          </svg>
+          <button class="aot-button" type="button" aria-label="Throw Zeke’s baseball">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M8 5q6 7 0 14m8-14q-6 7 0 14M8 9l4 1m-4 5 4-1m0-4 4-1m-4 5 4 1"/>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="org-card reveal">
         <h3 class="org-role">IT VOLUNTEER</h3>
@@ -3727,7 +3785,7 @@
       </details>
       <details class="hidden-keepsake character-keepsake historia-keepsake">
         <summary>
-          <span class="keepsake-label" data-en="Historia’s crown" data-fr="La couronne d’Historia">Historia’s crown</span>
+          <span class="keepsake-label" data-en="Krista’s crown" data-fr="La couronne de Krista">Krista’s crown</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 11H5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 15h14" stroke="currentColor" stroke-width="1.3"/></svg>
         </summary>
         <div class="keepsake-reveal historia-reveal">
@@ -3738,7 +3796,9 @@
               <path d="M16 42h58m-51-8h44" stroke="#eed097" stroke-width="2"/>
               <path d="m45 19 6 7-6 7-6-7Z" fill="#933f4b"/>
             </svg>
-            <span class="historia-stamp" aria-live="polite">Historia</span>
+            <span aria-live="polite">
+              <span class="historia-stamp">Krista</span>
+            </span>
           </button>
         </div>
       </details>
@@ -3756,14 +3816,14 @@
   <path d="m19 28-5-10-10-5m37 2-3-10m48 16 9-12 9-3m13 29 10-4m-11 43 10 7M29 83l-7 9m90-30 13 1" fill="none" stroke="#94686a" stroke-width="1.2"/>
 </g>
               <g class="section-titan-face">
-<path d="M12 55 19 39 37 28 62 26 82 28 107 47 108 61 94 71 67 74 33 70Z" fill="#885245" stroke="#482d2d" stroke-width="2"/>
-<path d="m45 31 3-13 17-6 18 6 9 11-5 15-19 4-20-7Z" fill="#a97c64"/>
-<path d="m47 25 16-4 10 6 15-1-3 8-12 2-13-3-10 1Z" fill="#392a2d"/>
-<path d="m53 28 8 1m16 2 8-2" stroke="#ebd3a7" stroke-width="2"/>
-<path d="M18 54q25 3 41 0l32-10 13 5-5 13-22 8-41 2-18-7Z" fill="#512e32"/>
-<path d="m22 57 37 1 29-10 12 2-5 5-31 10-33 2-10-4z" fill="#dbbf99"/>
-<path d="m34 58 3 8m6-8 3 8m8-8 3 7m7-9 3 7m7-10 3 7m8-11 2 7m8-9 1 5" stroke="#78544a" stroke-width="1.1"/>
-<path d="m18 45 14-9 12-3m-21 17 20-5m52-1 9 7" fill="none" stroke="#c28e73" stroke-width="2"/></g>
+<path d="M8 58 14 46 39 38 54 32 63 18 78 12 95 17 106 32 111 49 106 65 90 75 61 82 28 81 12 73Z" fill="#815449" stroke="#3a2628" stroke-width="2"/>
+<path d="m14 49 27-7 23-14 9-10 13 1 12 9-13 2-12 9-20 9-34 9Z" fill="#bd9178"/>
+<path d="m62 34 18-10 17 2 6 9-13-4-11 8-11 2Zm-48 20 9-7 12-2-5 7-12 6Z" fill="#322327"/>
+<path d="m76 34 10-4 8 1" fill="none" stroke="#e6ca9e" stroke-width="2.4"/>
+<path d="m15 59 31-4 24-7 26-10 10 7-7 17-24 12-40 5-17-6Z" fill="#332126" stroke="#5d3535" stroke-width="2"/>
+<path d="m19 60 30-4 26-8 23-9 4 5-8 6-26 9-23 6-25 1Zm5 11 28-3 24-6 18-8-3 7-18 9-35 5Z" fill="#d8b991"/>
+<path d="m29 58 2 8m8-9 2 8m8-9 3 8m7-11 3 8m7-11 3 8m7-12 3 8m7-12 3 8M39 69l2 5m10-6 2 5m9-8 3 5m9-8 2 5" fill="none" stroke="#704941" stroke-width="1.1"/>
+<path d="m19 45 23-7m-20 40 17 4 27-3m31-60 8 10 2 7" fill="none" stroke="#cb9a7e" stroke-width="1.6"/></g>
             </svg>
           </span>
         </h2>
@@ -3817,10 +3877,12 @@
             <path d="M21 15q1-10 9-11 9-1 12 10l-7-4-4 4-4-4Z" fill="#d68d76"/>
             <path d="M22 10l4 1 2 5m-3-9 4 3 2 3m2-8 2 4 3 3m1-4 2 4m-20 9 3 5 1 5m-2-10 3 5m15-7-2 7-2 5m2-10-3 5" fill="none" stroke="#e48373" stroke-width=".8" stroke-linecap="round"/>
             <path d="m21 17 6-1 4 2-3 3-5-1zm12 1 4-2 5 1-2 3-5 1Z" fill="#291c24"/>
-            <path d="m24 18 4 1m8 0 4-1" stroke="#ffe0ad" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="m20 15 7 1 4 3m2 0 5-3 5-2" fill="none" stroke="#63262a" stroke-width="1.7"/>
+            <path d="m24 18 3 1m10 0 3-1" stroke="#fce0b6" stroke-width=".85" stroke-linecap="round"/>
             <path d="m32 16-3 8 3 2 3-2Z" fill="#dc9d83"/>
-            <path d="M23 26q8 3 17-1l-2 7q-6 5-13 0Z" fill="#e5c5a5" stroke="#46222a" stroke-width="1"/>
-            <path d="M24 29q8 2 15-1m-13-1 1 5m2-4 1 6m2-6v6m3-7-1 6m4-7-1 5" fill="none" stroke="#7d4a47" stroke-width=".6"/>
+            <path d="M22.5 30 26 26l5-.7 6 .1 3.7 4-2.2 5-6.5 2.3-7-2.3Z" fill="#2b181d" stroke="#58262b"/>
+            <path d="m24 30 3-2.5 5-.6 5 .4 2.2 2.5-3.4-.4-3.6-.2-4.3 .4Zm1.5 2.5 5.9-.8 6.2 .7-1 1.3-4.8 1-4.9-.9Z" fill="#dfc4a7"/>
+            <path d="m27.2 27.5 .7 2m2-2.4 .3 2.1m2.4-2.3v2m2.6-1.7-.3 2m2.6-1.1-.4 1.4m-8.4 2.6 .3 2m2.6-2.2 .1 2.7m2.7-2.4-.1 2" fill="none" stroke="#794546" stroke-width=".55"/>
             <path d="m19 18-2 3 3 5m24-8 2 3-3 5m-16 8-2 5m11-5 2 5" fill="none" stroke="#c5685b" stroke-width="1"/>
           </g></g>
             </svg>
@@ -3978,6 +4040,15 @@
     <path d="M0 350v-86h62v-10h52v10h58v-9h55v9h58v-10h56v10h58v-9h55v9h58v-10h55v10h58v-9h55v9h58v-10h55v10h58v-9h55v9h39v86z" fill="#160f15"/>
     <path d="M0 283h1000m0 18H0" stroke="#6a4448" opacity=".32"/>
   </svg>
+  <details class="scout-mission" hidden>
+    <summary data-en="Scout mission" data-fr="Mission du Bataillon">Scout mission</summary>
+    <div role="status" aria-atomic="true">
+      <p class="scout-mission-progress"></p>
+      <p class="scout-mission-message"></p>
+      <p class="scout-mission-clue"></p>
+    </div>
+    <button class="btn btn-outline scout-mission-replay" type="button" hidden data-en="Play again" data-fr="Rejouer">Play again</button>
+  </details>
   <dialog class="sea-window" aria-labelledby="sea-caption">
     <div class="sea-panorama">
       <div class="sea-jamb sea-jamb-left" aria-hidden="true"></div>
@@ -4373,6 +4444,7 @@
           reflectionContext.fillText('TATAKAE', 1309, 361, 49);
           reflectionContext.restore();
           reflection.hidden = false;
+          advanceScoutMission('eren');
           clearTimeout(reflectionTimer);
           reflectionTimer = setTimeout(function () { reflection.hidden = true; }, 1650);
         });
@@ -4431,31 +4503,9 @@
 
         document.addEventListener('pointermove', drawBladeTrail, { passive: true });
 
-        var ocean = hero.querySelector('.hero-ocean');
-        var oceanTimer;
-        var oceanPoint;
-        function watchForOcean(event) {
-          if (event.target.closest('a, button')) {
-            clearTimeout(oceanTimer);
-            oceanPoint = null;
-            return;
-          }
-          if (oceanPoint && Math.hypot(event.clientX - oceanPoint.x, event.clientY - oceanPoint.y) <= 8) return;
-          clearTimeout(oceanTimer);
-          oceanPoint = { x: event.clientX, y: event.clientY };
-          oceanTimer = setTimeout(function () {
-            ocean.classList.remove('is-visible');
-            void ocean.offsetWidth;
-            ocean.classList.add('is-visible');
-          }, 3000);
-        }
-
         hero.addEventListener('pointermove', function (event) {
           if (!portraitMotion.matches || event.pointerType !== 'mouse') return;
-          if (titanUnlocked) {
-            watchForOcean(event);
-            checkHeroCorners(event);
-          }
+          if (titanUnlocked) checkHeroCorners(event);
           var wasRevealed = titanVisible;
           if (portrait.naturalWidth) {
             var placement = portraitPlacement();
@@ -4496,9 +4546,6 @@
           reflexSide = 0;
           reflexLastPass = 0;
           reflexActive = false;
-          clearTimeout(oceanTimer);
-          oceanPoint = null;
-          ocean.classList.remove('is-visible');
           inSweepCorner = false;
           reflection.hidden = true;
           clearTimeout(reflectionTimer);
@@ -4650,6 +4697,7 @@
         potato.addEventListener('click', function () {
           var bites = (Number(potato.dataset.bites) + 1) % 4;
           potato.dataset.bites = String(bites);
+          if (bites === 3) advanceScoutMission('sasha');
           potato.setAttribute('aria-label', bites === 3 ? 'Bring back Sasha’s potato' : 'Take a bite of Sasha’s potato');
         });
         var contactMotion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -4675,6 +4723,7 @@
         var hangeDialog = document.querySelector('.hange-dialog');
         document.querySelector('.hange-notes').addEventListener('click', function () {
           hangeDialog.showModal();
+          advanceScoutMission('hange');
         });
 
         var dusk = document.querySelector('.walls-at-dusk');
@@ -4724,8 +4773,8 @@
           });
           observer.observe(paths.parentElement.querySelector('article'));
         }
-        document.querySelector('.rumbling-footprint').addEventListener('click', function () {
-          if (!titanUnlocked) return;
+        function startRumbling() {
+          if (!titanUnlocked || document.documentElement.classList.contains('is-rumbling-started')) return;
           var flameCanvas = document.getElementById('flame-canvas');
           document.documentElement.classList.add('is-rumbling-started');
           function finishRumbling() {
@@ -4737,7 +4786,8 @@
             setTimeout(finishRumbling, 7200);
             flameCanvas.classList.add('is-rumbling');
           }
-        }, { once: true });
+        }
+        document.querySelector('.rumbling-footprint').addEventListener('click', startRumbling);
         var seaTimer;
         spyglass.addEventListener('click', function () {
           if (seaWindow.open) return;
@@ -4746,6 +4796,7 @@
         });
         seaWindow.addEventListener('close', function () {
           clearTimeout(seaTimer);
+          advanceScoutMission('armin');
         });
 
         var crown = document.querySelector('.historia-turn');
@@ -4761,14 +4812,41 @@
         }
         function showCrownSide(turned) {
           crown.setAttribute('aria-pressed', String(turned));
-          crownStamp.textContent = turned ? 'Krista' : 'Historia';
+          crownStamp.textContent = turned ? 'Historia' : 'Krista';
         }
         crown.addEventListener('click', function () {
-          showCrownSide(crown.getAttribute('aria-pressed') !== 'true');
-          startLongMarch();
+          var turned = crown.getAttribute('aria-pressed') !== 'true';
+          showCrownSide(turned);
+          if (turned) {
+            startLongMarch();
+            startRumbling();
+          }
         });
         crown.closest('details').addEventListener('toggle', function (event) {
           if (!event.currentTarget.open) showCrownSide(false);
+        });
+
+        var baseball = document.querySelector('.zeke-baseball');
+        var pitch = baseball.querySelector('.zeke-pitch');
+        var pitchMotion = pitch.querySelector('animateMotion');
+        var mitt = pitch.querySelector('.zeke-mitt');
+        var beastIcon = document.getElementById('titan-leadership');
+        baseball.querySelector('button').addEventListener('click', function () {
+          var bounds = pitch.getBoundingClientRect();
+          var beastBounds = beastIcon.getBoundingClientRect();
+          var startX = bounds.width - 22;
+          var catchX = beastBounds.right - bounds.left + 22;
+          var catchY = beastBounds.top + beastBounds.height / 2 - bounds.top;
+          pitch.setAttribute('viewBox', '0 0 ' + bounds.width + ' 64');
+          mitt.setAttribute('transform', 'translate(' + catchX + ' ' + catchY + ')');
+          baseball.classList.remove('is-pitching');
+          void pitch.getBoundingClientRect();
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            pitchMotion.setAttribute('path', 'M' + startX + ' 42 Q' + ((startX + catchX) / 2) +
+              ' ' + (Math.min(42, catchY) - 70) + ' ' + catchX + ' ' + catchY);
+            pitchMotion.beginElement();
+          }
+          baseball.classList.add('is-pitching');
         });
 
         var erwinMarker = document.querySelector('.erwin-map-marker');
@@ -4807,13 +4885,16 @@
       var sidebar = document.getElementById('sidebar'), sOverlay = document.getElementById('sidebarOverlay');
       var sidebarLogo = sidebar.querySelector('.sidebar-logo');
       var scoutReport = sidebar.querySelector('.sidebar-scout-report');
+      var missionStart = sidebar.querySelector('.scout-mission-start');
       var logoClicks = 0;
       var scoutReportTimer;
       sidebarLogo.addEventListener('click', function () {
+        if (!titanUnlocked) return;
         logoClicks++;
         if (logoClicks < 3) return;
         logoClicks = 0;
         scoutReport.hidden = false;
+        missionStart.hidden = false;
         clearTimeout(scoutReportTimer);
         scoutReportTimer = setTimeout(function () { scoutReport.hidden = true; }, 5500);
       });
@@ -4824,6 +4905,88 @@
         sOverlay.classList.remove('active');
         menuToggle.setAttribute('aria-expanded', 'false');
       }
+      var scoutMission = document.querySelector('.scout-mission');
+      var missionReplay = scoutMission.querySelector('.scout-mission-replay');
+      var missionProgress = scoutMission.querySelector('.scout-mission-progress');
+      var missionMessage = scoutMission.querySelector('.scout-mission-message');
+      var missionClue = scoutMission.querySelector('.scout-mission-clue');
+      var missionStep = -1;
+      var missionStops = [
+        { id: 'hange',
+          clue: ['Experience · Who would take field notes during a Titan transformation? Find their notebook.',
+            'Expérience · Qui prendrait des notes pendant une transformation en Titan ? Trouvez son carnet.'],
+          reply: ['Hange logged your pulse as “promising.” That is probably a compliment.',
+            'Hange a noté un pouls « prometteur ». C’est probablement un compliment.'] },
+        { id: 'levi',
+          clue: ['Experience · The captain left a cup behind. Check whether it passed inspection.',
+            'Expérience · Le capitaine a laissé une tasse. Vérifiez si elle a passé l’inspection.'],
+          reply: ['Levi approves of the cup. The shelf will get a second inspection.',
+            'Livaï approuve la tasse. L’étagère aura droit à une deuxième inspection.'] },
+        { id: 'sasha',
+          clue: ['Experience · Find Sasha’s emergency ration and keep taking bites until only crumbs remain.',
+            'Expérience · Trouvez la ration de secours de Sasha et croquez jusqu’à ce qu’il ne reste que des miettes.'],
+          reply: ['Sasha filed a missing potato report. You are the only suspect.',
+            'Sasha a signalé la disparition de sa pomme de terre. Vous êtes l’unique suspect.'] },
+        { id: 'mikasa',
+          clue: ['Footer · Find the red scarf tucked below the Scouts’ equipment.',
+            'Pied de page · Trouvez l’écharpe rouge rangée sous l’équipement du Bataillon.'],
+          reply: ['Mikasa took the scarf back. She did leave you directions to the sea.',
+            'Mikasa a repris son écharpe. Elle vous a laissé des indications pour rejoindre la mer.'] },
+        { id: 'armin',
+          clue: ['Footer · Look through the spyglass, then close the view when you’ve seen what’s beyond the Walls.',
+            'Pied de page · Regardez dans la longue-vue, puis fermez-la après avoir vu ce qui se trouve au-delà des Murs.'],
+          reply: ['Armin found the sea. He has questions about why the Scouts packed only one potato.',
+            'Armin a trouvé la mer. Il se demande pourquoi le Bataillon n’avait emporté qu’une seule pomme de terre.'] },
+        { id: 'eren',
+          clue: ['Hero · Return to the portrait. Click the face three times and watch the eye.',
+            'Accueil · Revenez au portrait. Cliquez trois fois sur le visage et observez son œil.'],
+          reply: ['Eren’s message is in the eye. Final report signed by the Scouts. The potato is still missing.',
+            'Le message d’Eren est dans son œil. Le Bataillon a signé le rapport final. La pomme de terre reste introuvable.'] }
+      ];
+
+      function setMissionText(element, translations) {
+        element.dataset.en = translations[0];
+        element.dataset.fr = translations[1];
+        element.textContent = element.dataset[document.documentElement.lang] || translations[0];
+      }
+      function renderScoutMission() {
+        var stop = missionStops[missionStep];
+        var count = Math.min(missionStep + 1, missionStops.length) + '/' + missionStops.length;
+        setMissionText(missionProgress, stop ? ['Clue ' + count, 'Indice ' + count] :
+          ['Mission complete · ' + count, 'Mission terminée · ' + count]);
+        setMissionText(missionMessage, missionStep ? missionStops[missionStep - 1].reply : ['', '']);
+        setMissionText(missionClue, stop ? stop.clue : ['', '']);
+        missionReplay.hidden = Boolean(stop);
+      }
+      function advanceScoutMission(id) {
+        if (missionStops[missionStep]?.id !== id) return;
+        missionStep++;
+        renderScoutMission();
+      }
+      function openScoutMission() {
+        scoutMission.hidden = false;
+        scoutMission.open = true;
+        renderScoutMission();
+        scoutMission.querySelector('summary').focus();
+      }
+      missionStart.addEventListener('click', function () {
+        if (!titanUnlocked) return;
+        if (missionStep < 0) missionStep = 0;
+        missionStart.hidden = true;
+        scoutReport.hidden = true;
+        closeSB();
+        openScoutMission();
+      });
+      missionReplay.addEventListener('click', function () {
+        missionStep = 0;
+        openScoutMission();
+      });
+      document.querySelector('.levi-teacup').addEventListener('toggle', function (event) {
+        if (event.currentTarget.open) advanceScoutMission('levi');
+      });
+      document.querySelector('.scarf-keepsake').addEventListener('toggle', function (event) {
+        if (event.currentTarget.open) advanceScoutMission('mikasa');
+      });
       menuToggle.onclick = function () {
         var open = sidebar.classList.toggle('open');
         sOverlay.classList.toggle('active', open);
